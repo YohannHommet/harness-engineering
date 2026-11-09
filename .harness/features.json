@@ -2,7 +2,7 @@
   "$schema": "./features.schema.json",
   "project": "harness-engineering",
   "version": 1,
-  "last_updated": "2026-01-01",
+  "last_updated": "2026-11-10",
   "rules": {
     "single_active_feature": true,
     "passing_requires_evidence": true,
@@ -23,7 +23,7 @@
       "area": "bootstrap",
       "title": "Bootstrap: harness verifies itself on a fresh clone",
       "user_visible_behavior": "A new session can run ./init.sh and ./scripts/verify.sh and both succeed with zero prior context.",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [],
       "scope": [
         "AGENTS.md",
@@ -39,7 +39,16 @@
         "./scripts/verify.sh",
         "./tests/harness-selftest.sh"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "command": "./scripts/verify.sh",
+          "exit": 0,
+          "timestamp": "2026-11-10T00:46:20",
+          "commit": "14332f1",
+          "output_digest": "sha256:c7dff9c66209e7d649a123ae0ae536b2c3d9ad51dc0b9df11ed44a8f636b2573",
+          "notes": "captured by gate.sh"
+        }
+      ],
       "notes": "This is the template's own first feature; keep it until the first real feature replaces it."
     }
   ]

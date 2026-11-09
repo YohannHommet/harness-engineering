@@ -10,9 +10,9 @@ was verified when, and what was merely claimed.
 - Standard startup path: `./init.sh`
 - Standard verification path: `./scripts/verify.sh`
 - Highest-priority unfinished feature: F-001 bootstrap (see `.harness/features.json`)
-- Total features passing / total: 0 / 1
+- Total features passing / total: 1 / 1
 - Current blocker: none
-- Last green verification: `./scripts/verify.sh` (see the evidence object on F-001)
+- Last green verification: `./scripts/verify.sh` - recorded on F-001 with commit and digest
 
 ## Session Log
 
@@ -24,7 +24,7 @@ was verified when, and what was merely claimed.
   closeout scripts, guard, loop controller, adapter sync for four hosts, docs, eval grader,
   self-test suite, CI workflow.
 - Verification run: `./scripts/verify.sh` and `./tests/harness-selftest.sh` (16/16 checks).
-- Evidence captured: recorded on F-001 by `./scripts/gate.sh pass`.
+- Evidence captured: F-001 passing via `./scripts/gate.sh pass` (commit 14332f1, sha256 digest of the run log).
 - Commits: initial scaffold, then F-001 evidence.
 - Files or artifacts updated: all of the above.
 - Known risk or unresolved issue: the smoke test is a placeholder; host-specific adapters for
