@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Context sensor: measures what the harness asks the model to load.
+#
+# The five-subsystem model makes context a first-class resource, so it must be
+# measured like one. Everything here is a budget from .harness/budget.json, not a
+# matter of taste.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/lib.sh"
+
+ENTRY_MAX="$(budget limits.context.entry_file_max_bytes)"
+RULE_MAX="$(budget limits.context.rule_file_max_bytes)"
+DOC_MAX="$(budget limits.context.doc_file_max_lines)"
+TARGET_TOKENS="$(budget limits.context.working_memory_target_tokens)"
+ENTRY_MAX="${ENTRY_MAX:-6144}"
+RULE_MAX="${RULE_MAX:-10240}"
+DOC_MAX="${DOC_MAX:-150}"
+TARGET_TOKENS="${TARGET_TOKENS:-40000}"
+
+HARD_CAP=24000
+EXIT=0
+
+hdr "Context budget"
+printf 'target working memory: %s tokens (~%s bytes of always-loaded text)\n' "$TARGET_TOKENS" "$((TARGET_TOKENS * 4))"
+
+if [ -f AGENTS.md ]; then
+  BYTES="$(file_bytes AGENTS.md)"
+  TOKENS=$((BYTES / 4))
+  PCT=$((BYTES * 100 / ENTRY_MAX))
+  printf 'entry file      : %5s bytes (%s tokens), %s%% of budget\n' "$BYTES" "$TOKENS" "$PCT"
+  if [ "$BYTES" -gt "$HARD_CAP" ]; then
+    bad "entry file exceeds the 24 KB hard cap some hosts truncate at"
+    EXIT=1
+  elif [ "$BYTES" -gt "$ENTRY_MAX" ]; then
+    warn "entry file over budget: move detail into docs/ and leave a pointer"
+  else
+    ok "entry file within budget"
+  fi
+else
+  bad "AGENTS.md missing"
+  EXIT=1
+fi
+
+hdr "Scoped rule files"
+if ls .agents/rules/*.md >/dev/null 2>&1; then
+  for rule in .agents/rules/*.md; do
+    BYTES="$(file_bytes "$rule")"
+    if [ "$BYTES" -gt "$HARD_CAP" ]; then
+      bad "$rule: $BYTES bytes (over the 24 KB hard cap)"
+      EXIT=1
+    elif [ "$BYTES" -gt "$RULE_MAX" ]; then
+      warn "$rule: $BYTES bytes (over the $RULE_MAX budget)"
+    else
+      ok "$(basename "$rule"): $BYTES bytes"
+    fi
+  done
+else
+  warn "no .agents/rules/*.md found"
+fi
+
+hdr "Cold documents"
+OVERSIZED=0
+if ls docs/*.md >/dev/null 2>&1; then
+  for doc in docs/*.md; do
+    LINES="$(file_lines "$doc")"
+    if [ "$LINES" -gt "$DOC_MAX" ]; then
+      warn "$doc: $LINES lines (over $DOC_MAX; split it or trim it)"
+      OVERSIZED=$((OVERSIZED + 1))
+    fi
+  done
+  [ "$OVERSIZED" -eq 0 ] && ok "all docs/*.md within $DOC_MAX lines"
+fi
+
+hdr "Pointers and duplicates"
+DEAD_TOTAL=0
+for file in AGENTS.md docs/*.md; do
+  [ -f "$file" ] || continue
+  DEAD="$(python3 scripts/links.py "$file" || true)"
+  if [ -n "$DEAD" ]; then
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      warn "$file -> missing target: $line"
+      DEAD_TOTAL=$((DEAD_TOTAL + 1))
+    done <<< "$DEAD"
+  fi
+done
+[ "$DEAD_TOTAL" -eq 0 ] && ok "no dead pointers"
+
+ROOT_FILES=$(find . -maxdepth 1 -type f -not -name '.*' | wc -l | tr -d ' ')
+if [ "$ROOT_FILES" -gt 12 ]; then
+  warn "$ROOT_FILES files at the repository root; consider moving detail into docs/"
+else
+  ok "$ROOT_FILES files at the repository root"
+fi
+
+hdr "Result"
+if [ "$EXIT" -ne 0 ]; then
+  printf '%sCONTEXT BUDGET VIOLATION%s\n' "$C_RED" "$C_RESET"
+  exit 1
+fi
+printf '%scontext budget healthy%s\n' "$C_GREEN" "$C_RESET"

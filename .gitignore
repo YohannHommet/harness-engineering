@@ -1,0 +1,21 @@
+# harness runtime state
+.harness/trace/*.log
+.harness/trace/.last-*.log
+.harness/trace/.*
+.harness/loop-state.json
+.harness/STOP
+
+# editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# language ecosystems
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+target/

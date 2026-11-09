@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# One screen a fresh session can read instead of interrogating the repo.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/lib.sh"
+
+SUMMARY="$(python3 "$STATE_PY" summary 2>/dev/null || echo '{}')"
+PROJECT="$(cfg project)"
+LEVEL="$(budget autonomy_level)"
+LEVEL_NAME="$(jget "$BUDGET" "levels.$LEVEL.name")"
+
+printf '%s%s%s\n' "$C_BOLD" "${PROJECT:-unknown project}" "$C_RESET"
+printf 'branch %s | commit %s | tree %s | autonomy L%s (%s)\n' \
+  "$(git -C "$HARNESS_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo no-git)" \
+  "$(repo_commit)" "$(repo_dirty)" "${LEVEL:-?}" "${LEVEL_NAME:-?}"
+
+hdr "State"
+printf 'features passing : %s\n' "$(printf '%s' "$SUMMARY" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(str(d.get("passing"))+"/"+str(d.get("total")))' 2>/dev/null || echo '?')"
+printf 'active feature   : %s\n' "$(printf '%s' "$SUMMARY" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("in_progress") or "none")' 2>/dev/null || echo '?')"
+printf 'next ready       : %s\n' "$(python3 "$STATE_PY" next 2>/dev/null || echo none)"
+
+hdr "Last session"
+if [ -f .harness/progress.md ]; then
+  LAST="$(grep -nE '^### Session [0-9]+' .harness/progress.md | tail -1 | cut -d: -f1 || true)"
+  if [ -n "$LAST" ]; then
+    awk -v start="$LAST" 'NR >= start' .harness/progress.md | head -25
+  else
+    info "no session entries yet"
+  fi
+fi
+
+hdr "Blockers and sentinel"
+if [ -f .harness/STOP ]; then
+  bad "sentinel .harness/STOP is present: halt and escalate to the human"
+else
+  ok "no stop sentinel"
+fi
+if python3 "$STATE_PY" check >/dev/null 2>&1; then
+  ok "gate invariants hold"
+else
+  bad "gate invariants violated: run ./scripts/gate.sh check"
+fi
+
+hdr "Next action"
+printf '1. Read AGENTS.md if you have not loaded it yet.\n'
+printf '2. Run ./scripts/status.sh (this screen) and ./scripts/gate.sh check.\n'
+printf '3. Run ./init.sh, then ./scripts/verify.sh to confirm the baseline is green.\n'
+printf '4. Take the next ready feature above, or resume the active one.\n'

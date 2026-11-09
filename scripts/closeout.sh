@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Closeout sensor: called at the end of a session (Stop hook, or by hand).
+#
+# A session may not end with a false claim of completion, unrecorded work, or a
+# dirty tree that hides half-finished state.
+#
+#   ./scripts/closeout.sh            advisory: print what is left
+#   ./scripts/closeout.sh --strict   exit 1 if the session cannot be closed cleanly
+#   ./scripts/closeout.sh --hook     host Stop-hook mode: exit 2 to keep the agent working
+#
+# The Stop hook is the only place a host actually enforces a definition of done, so
+# it is worth wiring. It also needs a re-entrancy guard: an agent that cannot satisfy
+# the hook will otherwise loop. Three blocks, then let the session end so a human sees it.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/lib.sh"
+
+STRICT=0
+HOOK=0
+case "${1:-}" in
+  --strict) STRICT=1 ;;
+  --hook)   HOOK=1 ;;
+esac
+PROBLEMS=0
+
+hdr "Closeout check"
+
+if python3 "$STATE_PY" check >/dev/null 2>&1; then
+  ok "feature state is consistent"
+else
+  bad "feature state violates the gate: run ./scripts/gate.sh check"
+  PROBLEMS=$((PROBLEMS + 1))
+fi
+
+ACTIVE="$(python3 "$STATE_PY" summary 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("in_progress") or "")' 2>/dev/null || true)"
+if [ -n "$ACTIVE" ]; then
+  warn "$ACTIVE is still in_progress"
+  if [ -f .harness/handoff.md ]; then
+    ok "handoff.md exists for the next session"
+  else
+    bad "no .harness/handoff.md: the next session will have to guess"
+    PROBLEMS=$((PROBLEMS + 1))
+  fi
+else
+  ok "no feature left in_progress"
+fi
+
+if [ -f .harness/progress.md ]; then
+  TODAY="$(date +%Y-%m-%d)"
+  if grep -q "$TODAY" .harness/progress.md; then
+    ok "progress.md has an entry from today"
+  else
+    warn "progress.md has no entry from today; append a Session NNN record"
+  fi
+fi
+
+if [ "$(repo_dirty)" = "dirty" ]; then
+  warn "working tree is dirty: commit safe work or document why it is uncommitted"
+else
+  ok "working tree is clean"
+fi
+
+if [ -f .harness/clean-state-checklist.md ]; then
+  ok "clean-state checklist available for the human review"
+fi
+
+hdr "Result"
+COUNTER="$HARNESS_ROOT/.harness/trace/.stop-blocks"
+if [ "$PROBLEMS" -gt 0 ]; then
+  if [ "$HOOK" -eq 1 ]; then
+    mkdir -p "$(dirname "$COUNTER")"
+    BLOCKS="$(cat "$COUNTER" 2>/dev/null || echo 0)"
+    if [ "$BLOCKS" -ge 3 ]; then
+      rm -f "$COUNTER"
+      printf 'closeout: %s problem(s) remain after 3 blocks; ending the session so a human sees them.\n' "$PROBLEMS" >&2
+      exit 0
+    fi
+    printf '%s\n' "$((BLOCKS + 1))" > "$COUNTER"
+    printf 'closeout blocked: %s hard problem(s). Run ./scripts/gate.sh check, then ./scripts/closeout.sh for detail.\n' "$PROBLEMS" >&2
+    exit 2
+  fi
+  if [ "$STRICT" -eq 1 ]; then
+    printf '%sCLOSEOUT BLOCKED%s\n' "$C_RED" "$C_RESET"
+    exit 1
+  fi
+fi
+rm -f "$COUNTER"
+printf 'closeout check complete (%s hard problems)\n' "$PROBLEMS"

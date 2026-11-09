@@ -1,0 +1,47 @@
+# Runbook
+
+Every command an agent or a human needs, in one place. Keep it accurate: a wrong command here
+costs more than a missing one.
+
+## Standard commands
+
+| Purpose | Command |
+| --- | --- |
+| Start from zero | `./init.sh` |
+| Install dependencies | set `commands.install` in `.harness/config.json` |
+| Fast verification | `./scripts/verify.sh` |
+| Full gate check | `./scripts/gate.sh check` |
+| Regression check | `./scripts/gate.sh regress` |
+| Harness self-audit | `./scripts/audit.sh` |
+| Context budget | `./scripts/sense.sh` |
+| Session state screen | `./scripts/status.sh` |
+| Closeout | `./scripts/closeout.sh` |
+| Run the loop controller | `./scripts/loop.py next` |
+| Install into another repo | `./install.sh --target ../project` |
+
+## Common failures and what they mean
+
+| Symptom | Cause | Action |
+| --- | --- | --- |
+| `gate.sh pass` fails immediately | the verification command itself is red | fix the first failure, do not pass it |
+| `gate.sh check` reports E011 | a feature is passing without evidence | re-run `gate.sh pass` for it, or demote it |
+| `gate.sh check` reports E010 | two features in progress | block one, finish the other |
+| `audit.sh` fails on the entry file | it grew past budget | move detail into `docs/`, leave a pointer |
+| `sense.sh` reports dead pointers | a document was renamed | fix the pointer in the same change |
+| `adapters sync --check` fails | host adapters drifted | run `./adapters/sync.sh` |
+| The agent keeps re-reading the same file | state is not written down | update `.harness/progress.md` and handoff |
+| The agent claims done without proof | gate was bypassed | never accept a status edit; re-run the gate |
+
+## Debugging a red sensor
+
+1. Read the whole error once.
+2. Distil it to the 5-15 lines that matter.
+3. Change one thing.
+4. Re-run the same command.
+5. After two failures of the same approach, instrument or change approach.
+
+## Environment
+
+- Runtime pinning: `.tool-versions` (or the equivalent for your stack).
+- Python 3.8+ is required by `scripts/state.py`, `scripts/guard.py` and `adapters/sync.sh`.
+- Everything else is bash and git; no other dependency is required for the harness itself.

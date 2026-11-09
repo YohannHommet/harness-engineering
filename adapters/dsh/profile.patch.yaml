@@ -1,0 +1,30 @@
+# DeepSeek Harness adapter.
+#
+# dsh already discovers AGENTS.md + CLAUDE.md from the .git root down to the working
+# directory (broad to specific, 65,536-byte budget) and discovers skills at
+# .agents/skills, so this repository works with dsh with no adapter at all.
+#
+# What is still worth doing: mount the guard and the closeout as plugin listeners,
+# because that is the only place dsh can enforce anything before a tool executes.
+# Apply this patch to your profile's YAML rows (usually ~/.dsh/profile.yaml or the
+# profile bundle's rows), then restart the session.
+#
+# Replace $REPO with the absolute path of this repository.
+
+# --- harness: start ---
+- name: '@deepseek-ai/dsh-agent-instructions'
+  config:
+    maxBytes: 65536
+    instructionFileCandidates: ['AGENTS.md', 'CLAUDE.md']
+    localInstructionFileCandidates: ['AGENTS.local.md', 'CLAUDE.local.md']
+
+- name: '@deepseek-ai/dsh-skill'
+  config:
+    roots:
+      - '$REPO/.agents/skills'
+# --- harness: end ---
+
+# Enforcement note: dsh loads instruction files and skills natively; it does not
+# run repository scripts on its own. Wire scripts/guard.py into a
+# 'tools/pre-execute' listener and scripts/audit.sh into 'agent/turn-stopping' if
+# you want the repository gates to bind inside dsh rather than only in CI.

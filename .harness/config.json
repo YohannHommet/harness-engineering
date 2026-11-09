@@ -1,0 +1,56 @@
+{
+  "project": "harness-engineering",
+  "version": 1,
+  "commands": {
+    "install": "",
+    "verify": "./scripts/verify.sh",
+    "test": "",
+    "lint": "",
+    "typecheck": "",
+    "start": ""
+  },
+  "paths": {
+    "features": ".harness/features.json",
+    "progress": ".harness/progress.md",
+    "handoff": ".harness/handoff.md",
+    "decisions": ".harness/decisions.md",
+    "budget": ".harness/budget.json",
+    "trace": ".harness/trace",
+    "audit": ".harness/audit"
+  },
+  "hosts": [
+    "claude",
+    "codex",
+    "antigravity",
+    "dsh"
+  ],
+  "guards": {
+    "deny": [],
+    "ask": []
+  },
+  "ci": {
+    "require_green_verify": true,
+    "require_adapters_sync": true,
+    "require_selftest": true
+  },
+  "profile": "full",
+  "profiles": {
+    "full": {
+      "description": "Sensors run after every meaningful change. Correct for small models and unfamiliar codebases; costs more tokens and time.",
+      "sensors": [
+        "audit",
+        "typecheck",
+        "lint",
+        "test",
+        "smoke"
+      ]
+    },
+    "gate": {
+      "description": "Sensors run only at acceptance; the independent gate stays. Correct when the model is strong enough that continuous sensors buy nothing.",
+      "sensors": [
+        "audit",
+        "test"
+      ]
+    }
+  }
+}
