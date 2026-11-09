@@ -7,6 +7,9 @@
 # Refuses to overwrite an existing AGENTS.md unless --force is given, because two
 # competing instruction files are worse than none.
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="$PWD"
 NAME=""

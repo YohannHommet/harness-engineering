@@ -9,6 +9,9 @@
 #   ./scripts/audit.sh          full audit
 #   ./scripts/audit.sh --fast   only the checks that must block a commit
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 

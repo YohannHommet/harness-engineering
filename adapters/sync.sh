@@ -9,6 +9,9 @@
 #   ./adapters/sync.sh --check    exit 1 if a generated artifact has drifted
 #   ./adapters/sync.sh --diff     show what drifted
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 MODE="sync"

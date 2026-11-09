@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Shared helpers for every harness script. Source this file; never execute it.
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 
 HARNESS_ROOT="${HARNESS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 export HARNESS_ROOT

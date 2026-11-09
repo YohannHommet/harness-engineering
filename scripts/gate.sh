@@ -7,6 +7,9 @@
 #   ./scripts/gate.sh block F-001 -- reason document a blocker
 #   ./scripts/gate.sh verify                run the project's verification command
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 

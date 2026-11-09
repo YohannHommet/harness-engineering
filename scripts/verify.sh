@@ -11,6 +11,9 @@
 #   ./scripts/verify.sh
 #   HARNESS_VERIFY_DEEP=1 ./scripts/verify.sh   also runs the harness self-test
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 

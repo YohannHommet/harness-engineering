@@ -12,6 +12,9 @@
 # it is worth wiring. It also needs a re-entrancy guard: an agent that cannot satisfy
 # the hook will otherwise loop. Three blocks, then let the session end so a human sees it.
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 

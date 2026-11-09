@@ -45,3 +45,6 @@ costs more than a missing one.
 - Runtime pinning: `.tool-versions` (or the equivalent for your stack).
 - Python 3.8+ is required by `scripts/state.py`, `scripts/guard.py` and `adapters/sync.sh`.
 - Everything else is bash and git; no other dependency is required for the harness itself.
+- An exported `CDPATH` makes `cd` echo the resolved path, which corrupts `$(cd ... && pwd)` and
+  silently breaks root discovery. Every script clears it before doing anything; if you add a
+  script that resolves the repository root, do the same.

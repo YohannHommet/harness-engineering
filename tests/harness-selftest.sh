@@ -5,6 +5,9 @@
 # temporary directory, breaks one promise at a time, and asserts that the
 # corresponding check rejects it.
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 PASS=0

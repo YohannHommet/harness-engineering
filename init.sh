@@ -8,6 +8,9 @@
 # Fail-fast and idempotent: it writes no state except through the tools it calls,
 # and it stops at the first broken phase instead of stacking work on a bad baseline.
 set -euo pipefail
+# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
+# command substitution; clear it before any root discovery.
+unset CDPATH
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 . scripts/lib.sh
