@@ -1,0 +1,27 @@
+name: harness
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Provider contract
+        run: ./scripts/check-provider.py
+
+      - name: Verification sensor
+        run: ./scripts/verify.sh
+
+      - name: Context budget
+        run: ./scripts/sense.sh

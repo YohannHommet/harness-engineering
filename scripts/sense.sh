@@ -35,7 +35,8 @@ if [ -f AGENTS.md ]; then
     bad "entry file exceeds the 24 KB hard cap some hosts truncate at"
     EXIT=1
   elif [ "$BYTES" -gt "$ENTRY_MAX" ]; then
-    warn "entry file over budget: move detail into docs/ and leave a pointer"
+    bad "entry file over budget ($BYTES > $ENTRY_MAX): move detail into docs/ and leave a pointer"
+    EXIT=1
   else
     ok "entry file within budget"
   fi

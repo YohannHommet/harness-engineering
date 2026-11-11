@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  harness:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,14 +17,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Adapters are in sync with the canonical corpus
-        run: ./adapters/sync.sh --check
-
-      - name: Harness self-test (the gates must fail when they should)
-        run: ./tests/harness-selftest.sh
+      - name: Provider contract
+        run: ./scripts/check-provider.py
 
       - name: Verification sensor
-        run: HARNESS_VERIFY_DEEP=1 ./scripts/verify.sh
+        run: ./scripts/verify.sh
 
       - name: Context budget
         run: ./scripts/sense.sh

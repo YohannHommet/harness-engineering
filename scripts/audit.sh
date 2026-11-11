@@ -49,19 +49,14 @@ if [ -f AGENTS.md ]; then
   if grep -qE 'scripts/verify\.sh' AGENTS.md; then ok "entry file names the verification command"; else bad "entry file does not name ./scripts/verify.sh"; CRIT=$((CRIT + 1)); fi
   rec "entry file states forbidden moves" "add a short negative-constraint list" "$(grep -qiE 'forbidden|never|must not' AGENTS.md && echo 1 || echo 0)"
   rec "entry file routes to detail documents" "add a routing map with applicability conditions" "$(grep -qE '(\]\(docs/|`docs/)' AGENTS.md && echo 1 || echo 0)"
-  rec "entry file declares the host capability matrix" "state what each host can and cannot enforce" "$(grep -qiE 'claude|codex|antigravity|dsh' AGENTS.md && echo 1 || echo 0)"
+  rec "entry file points at the host contract" "keep the docs/hosts/ pointer in AGENTS.md" "$(grep -qE 'docs/hosts' AGENTS.md && echo 1 || echo 0)"
   BUDGETOUT="$(python3 scripts/budget.py AGENTS.md 2>&1)" && BUDGETOK=1 || BUDGETOK=0
   crit "entry file within its instruction budget" "trim it: fewer bullets, more pointers" "$BUDGETOK"
   [ "$BUDGETOK" -eq 0 ] && printf '%s\n' "$BUDGETOUT" | sed 's/^/        /'
   DEAD="$(python3 scripts/links.py AGENTS.md || true)"
   if [ -z "$DEAD" ]; then ok "no dead pointers in the entry file"; else bad "entry file points at missing files"; printf '%s\n' "$DEAD" | sed 's/^/        /'; CRIT=$((CRIT + 1)); fi
 fi
-if [ -L CLAUDE.md ]; then
-  ok "CLAUDE.md is a symlink (single source of truth)"
-elif [ -f CLAUDE.md ]; then
-  rec "CLAUDE.md is a copy, not a symlink" "replace with: ln -sf AGENTS.md CLAUDE.md" 0
-fi
-crit "CLAUDE.md resolves for Claude Code" "ln -sf AGENTS.md CLAUDE.md" "$([ -e CLAUDE.md ] && echo 1 || echo 0)"
+crit "no tool-specific instruction file competes with AGENTS.md" "delete CLAUDE.md/GEMINI.md; keep one instruction body" "$( [ -f CLAUDE.md ] || [ -f GEMINI.md ] && echo 0 || echo 1 )"
 
 # ------------------------------------------------------- tools and environment
 hdr "2. Tools and environment"
@@ -93,16 +88,25 @@ if [ -n "$LEVEL" ] && [ "$LEVEL" -ge 0 ] && [ "$LEVEL" -le 4 ]; then ok "autonom
 hdr "4. Feedback"
 crit "clean-state checklist exists" "create .harness/clean-state-checklist.md" "$(has_file .harness/clean-state-checklist.md)"
 if python3 scripts/check-rules.py >/dev/null 2>&1; then ok "rule and skill frontmatter valid for the strictest host"; else bad "rule frontmatter will be silently discarded by Antigravity"; python3 scripts/check-rules.py 2>&1 | head -5 | sed 's/^/        /'; CRIT=$((CRIT + 1)); fi
-crit "gate self-test exists" "create tests/harness-selftest.sh" "$(has_file tests/harness-selftest.sh)"
+if [ -x scaffold.sh ]; then
+  crit "template self-test exists" "create tests/harness-selftest.sh" "$(has_file tests/harness-selftest.sh)"
+else
+  crit "project smoke test exists" "create tests/smoke.sh" "$(has_file tests/smoke.sh)"
+fi
 rec "tests/ contains at least one test" "add a smoke test the agent can run" "$(ls tests/*.sh >/dev/null 2>&1 && echo 1 || echo 0)"
 rec "trace directory exists" "mkdir -p .harness/trace" "$(has_dir .harness/trace)"
 
 # ------------------------------------------------------------------- lifecycle
 hdr "5. Lifecycle and hygiene"
-if [ -x adapters/sync.sh ]; then
-  if ./adapters/sync.sh --check >/dev/null 2>&1; then ok "host adapters are in sync with the canonical corpus"; else bad "host adapters have drifted"; info "run: ./adapters/sync.sh"; CRIT=$((CRIT + 1)); fi
+if [ -x scripts/check-provider.py ]; then
+  if ./scripts/check-provider.py >/dev/null 2>&1; then ok "provider contract satisfied"; else bad "provider contract violated"; info "run: ./scripts/check-provider.py"; CRIT=$((CRIT + 1)); fi
 else
-  bad "adapters/sync.sh is missing or not executable"; CRIT=$((CRIT + 1))
+  bad "scripts/check-provider.py is missing or not executable"; CRIT=$((CRIT + 1))
+fi
+if [ -x scaffold.sh ] && [ -d profiles ] && [ -d templates ]; then
+  if ./scaffold.sh self --check >/dev/null 2>&1; then ok "template instance matches the templates (no drift)"; else bad "template instance drifted from templates"; info "run: ./scaffold.sh self"; CRIT=$((CRIT + 1)); fi
+else
+  info "scaffold.sh not present: this is a derived project, drift check not applicable"
 fi
 SECRETS="$( { grep -rIlE '(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' --exclude-dir=.git --exclude-dir=node_modules --exclude=audit.sh --exclude=guard.py . 2>/dev/null || true; } | head -5 )"
 if [ -z "$SECRETS" ]; then ok "no obvious committed secrets"; else bad "possible secret material in: $SECRETS"; CRIT=$((CRIT + 1)); fi

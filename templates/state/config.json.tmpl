@@ -1,0 +1,42 @@
+{
+  "project": "{{project}}",
+  "version": 1,
+  "provider": "{{provider}}",
+  "profile": "full",
+  "profiles": {
+    "full": {
+      "description": "Sensors run after every meaningful change. Correct for smaller models and unfamiliar codebases.",
+      "sensors": ["audit", "typecheck", "lint", "test", "smoke"]
+    },
+    "gate": {
+      "description": "Sensors run only at acceptance; the independent gate stays. Correct when continuous sensors buy nothing.",
+      "sensors": ["audit", "test"]
+    }
+  },
+  "commands": {
+    "install": "",
+    "verify": "./scripts/verify.sh",
+    "test": "",
+    "lint": "",
+    "typecheck": "",
+    "start": ""
+  },
+  "paths": {
+    "features": ".harness/features.json",
+    "progress": ".harness/progress.md",
+    "handoff": ".harness/handoff.md",
+    "decisions": ".harness/decisions.md",
+    "budget": ".harness/budget.json",
+    "trace": ".harness/trace",
+    "audit": ".harness/audit"
+  },
+  "guards": {
+    "deny": [],
+    "ask": []
+  },
+  "ci": {
+    "require_green_verify": true,
+    "require_provider_contract": true,
+    "require_selftest": true
+  }
+}

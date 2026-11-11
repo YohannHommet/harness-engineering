@@ -1,0 +1,42 @@
+{
+  "id": "agy",
+  "display_name": "Google Antigravity",
+  "aliases": [
+    "antigravity",
+    "gemini"
+  ],
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "skills_root": ".agents/skills",
+  "agents_root": ".agents/agents",
+  "agent_formats": [
+    "md"
+  ],
+  "extras": [
+    {
+      "template": "projections/agy/hooks.json",
+      "target": ".agents/hooks.json"
+    }
+  ],
+  "forbidden": [
+    "CLAUDE.md",
+    ".claude/",
+    ".codex/",
+    "GEMINI.md",
+    ".agents/workflows/"
+  ],
+  "limits": {
+    "rule_file_bytes": 24000,
+    "rules_token_budget": 20000,
+    "instruction_chain_bytes": 65536
+  },
+  "docs": [
+    "hosts/agy.md"
+  ],
+  "notes": [
+    "rules need snake_case frontmatter with trigger: always_on|model_decision|glob|manual, or they are silently discarded",
+    "one-level scan: no subfolder discovery; AGENTS.md and GEMINI.md in the same directory both load",
+    "workflows are deprecated in favour of skills"
+  ]
+}

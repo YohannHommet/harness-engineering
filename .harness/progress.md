@@ -6,13 +6,13 @@ was verified when, and what was merely claimed.
 
 ## Current Verified State
 
-- Repository root: the repository root (this template)
+- Repository root: harness-engineering (this repository)
 - Standard startup path: `./init.sh`
 - Standard verification path: `./scripts/verify.sh`
-- Highest-priority unfinished feature: F-001 bootstrap (see `.harness/features.json`)
-- Total features passing / total: 1 / 1
+- Highest-priority unfinished feature: none (3/3 passing)
+- Total features passing / total: 3 / 3
 - Current blocker: none
-- Last green verification: `./scripts/verify.sh` - recorded on F-001 with commit and digest
+- Last green verification: `./scripts/verify.sh` plus `./tests/harness-selftest.sh` (28/28)
 
 ## Session Log
 
@@ -24,10 +24,28 @@ was verified when, and what was merely claimed.
   closeout scripts, guard, loop controller, adapter sync for four hosts, docs, eval grader,
   self-test suite, CI workflow.
 - Verification run: `./scripts/verify.sh` and `./tests/harness-selftest.sh` (16/16 checks).
-- Evidence captured: F-001 passing via `./scripts/gate.sh pass` (commit 14332f1, sha256 digest of the run log).
+- Evidence captured: F-001 passing via `./scripts/gate.sh pass` (commit 14332f1).
 - Commits: initial scaffold, then F-001 evidence.
-- Files or artifacts updated: all of the above.
-- Known risk or unresolved issue: the smoke test is a placeholder; host-specific adapters for
-  Codex, Antigravity and dsh are documented fragments rather than installed automation.
-- Next best step: replace `tests/smoke.sh` with a real boot check in the derived project, and
-  raise the autonomy level only after the first real feature passes.
+- Known risk or unresolved issue: the smoke test is a placeholder; host adapters were generated
+  rather than provider-specific.
+- Next best step: make installation provider-specific.
+
+### Session 002
+
+- Date: 2026-11-12
+- Goal: replace the single-install model with a provider-driven scaffolder and a single
+  instruction body.
+- Completed: provider profiles as data (`profiles/*.json`), renderer with hard failure on unknown
+  placeholders, `scaffold.sh` with init/switch/upgrade/check/status/self/list-providers, manifest
+  with file classes and hashes, per-provider contracts (`docs/hosts/*.md`), ready-to-fill
+  `AGENTS.md` and `architecture.md` templates, stack presets, maker/checker personas, provider
+  contract checker, derived-project CI, provider matrix and switch tests. Removed the Claude Code
+  adapter, `CLAUDE.md`, `.claude/` and the generated-adapter model.
+- Verification run: `./tests/harness-selftest.sh` (28/28), `./scripts/verify.sh`,
+  `./scaffold.sh self --check`, `./scripts/check-provider.py`.
+- Evidence captured: F-002 and F-003 passing via the gate at commit 7b153f8.
+- Commits: "harness: provider-driven scaffolding with a single AGENTS.md body".
+- Known risk or unresolved issue: Codex hook generation is documented rather than emitted because
+  the project format is not stable enough; `install.sh` is a shim.
+- Next best step: dogfood a real project with `--provider agy` and record friction in
+  `docs/failure-log.md`.

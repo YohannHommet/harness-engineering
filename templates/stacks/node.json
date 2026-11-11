@@ -1,0 +1,44 @@
+{
+  "id": "node",
+  "display_name": "Node.js / TypeScript",
+  "layer_diagram": "types -> config -> repository -> service -> runtime -> ui",
+  "boundary_rows": "| ui to service | no direct storage access | `.harness/arch-rules.json` |\n| service to provider | through an interface, never a concrete SDK | review |",
+  "commands": {
+    "install": {
+      "command": "npm ci",
+      "evidence": [
+        "package-lock.json"
+      ]
+    },
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "evidence": [
+        "tsconfig.json"
+      ]
+    },
+    "lint": {
+      "command": "npx eslint .",
+      "evidence": [
+        "eslint.config.js"
+      ]
+    },
+    "test": {
+      "command": "npm test",
+      "evidence": [],
+      "json_file": "package.json",
+      "json_key": "scripts.test"
+    },
+    "start": {
+      "command": "npm run dev",
+      "evidence": [],
+      "json_file": "package.json",
+      "json_key": "scripts.dev"
+    }
+  },
+  "project_rules": [
+    "No `any` without a written justification next to it.",
+    "No `@ts-ignore` or `@ts-expect-error`; fix the type instead.",
+    "No dependency added without approval."
+  ],
+  "purpose": "A Node.js / TypeScript project wired for long-running agent work."
+}

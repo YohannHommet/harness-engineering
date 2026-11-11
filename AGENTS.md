@@ -1,7 +1,10 @@
-# Harness
+# harness-engineering
 
-This repository is built for long-running agent work. Reliability comes from the harness,
-not the model: the model decides what to write, the harness decides when it may be called done.
+A general-purpose repository wired for long-running agent work; the stack is not chosen yet.
+
+Reliability comes from the harness, not the model: the model decides what to write, the harness
+decides when it may be called done. The reasoning behind these rules is in
+`docs/harness-briefing.md`.
 
 ## Loop
 
@@ -25,6 +28,11 @@ Understand -> Plan -> Implement -> Verify -> Deliver. Never skip Understand or V
 - Never weaken a test, type, or threshold to get green.
 - After two failures of one approach: stop, instrument, change approach, or block.
 
+## Project rules
+
+- No dead code, commented-out blocks, or placeholder stubs in a commit.
+- No change outside the active feature's declared scope.
+
 ## Definition of done
 
 Static green -> runtime green -> user flow green, in that order, short-circuiting.
@@ -40,11 +48,10 @@ A feature is done when its declared command exited 0 and the gate recorded the e
 
 ## Context discipline
 
-Context is a cost/quality budget (target <40k working memory), not a correctness limit; anything that must hold belongs in a gate or hook, not in prose.
-Read before editing, by line range over ~150 lines. Delegate broad exploration (>5 files)
-to a subagent and keep only `file:line` answers. Distil output to the lines that decide the
-next action, never more than 30. Compact at ~75%, preserving goal, verified state, the
-active failing check and the file being edited.
+Context is a cost and quality budget, not a correctness limit; anything that must hold belongs in
+a gate or hook, not in prose. Read before editing, by line range over ~150 lines. Delegate broad
+exploration (>5 files) to a subagent and keep only `file:line` answers. Distil output to the lines
+that decide the next action, never more than 30.
 
 ## Forbidden
 
@@ -57,20 +64,15 @@ active failing check and the file being edited.
 - Claiming success without an observed, recorded result.
 - Ending a session with an `in_progress` feature and no handoff.
 
-## Hosts
+## Host
 
-| Host | Instruction file | Enforcement surface |
-| --- | --- | --- |
-| Claude Code | `CLAUDE.md` (symlink) | hooks in `.claude/settings.json` |
-| Codex | `AGENTS.md` root-to-cwd chain | approval mode; 32 KiB chain cap |
-| Antigravity | `AGENTS.md`, `GEMINI.md`, `.agents/rules` | hooks; 24 KB cap; rules need frontmatter |
-| dsh | `AGENTS.md` and `CLAUDE.md`, `.agents/skills` | plugin events; 64 KB budget |
+Read docs/hosts/ for the agent contract of the host you are running on.
 
 ## Routing
 
-- Rules: verification, scope, context, safety, sessions, knowledge placement -> `.agents/rules/`
+- Rules: verification, scope, context, safety, sessions, repository -> `.agents/rules/`
 - Procedures: bootstrap, spec-to-features, maker, checker, handoff -> `.agents/skills/`
-- Reference: `docs/harness.md`, `docs/runbook.md`, `docs/glossary.md`, `.harness/decisions.md`
+- Reference: `docs/harness-briefing.md`, `docs/harness.md`, `docs/runbook.md`, `docs/glossary.md`
 
 ## Closeout
 

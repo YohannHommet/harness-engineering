@@ -1,0 +1,42 @@
+{
+  "id": "codex",
+  "display_name": "OpenAI Codex CLI",
+  "aliases": [
+    "openai"
+  ],
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "skills_root": ".agents/skills",
+  "agents_root": ".codex/agents",
+  "agent_formats": [
+    "md",
+    "toml"
+  ],
+  "extras": [
+    {
+      "template": "projections/codex/config.toml",
+      "target": ".codex/config.toml"
+    }
+  ],
+  "forbidden": [
+    "CLAUDE.md",
+    ".claude/",
+    ".gemini/",
+    "GEMINI.md",
+    ".agents/workflows/"
+  ],
+  "limits": {
+    "instruction_chain_bytes": 32768,
+    "skill_catalog_chars": 8000,
+    "rule_file_bytes": 24000
+  },
+  "docs": [
+    "hosts/codex.md"
+  ],
+  "notes": [
+    "AGENTS.md chain: one file per directory, root to cwd, 32 KiB combined",
+    "project .codex/ config, hooks and rules are inert until the project is trusted",
+    "hooks are documented in docs/hosts/codex.md rather than generated: the project format is not stable enough to emit blindly"
+  ]
+}

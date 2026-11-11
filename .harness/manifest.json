@@ -1,0 +1,165 @@
+{
+  "template_version": "2.0.0",
+  "provider": "all",
+  "answers": {
+    "project": "harness-engineering",
+    "stack": "generic"
+  },
+  "files": {
+    "AGENTS.md": {
+      "class": "managed",
+      "sha256": "730bbabf61de6153c73df3ed80627c69ad98263f1a9bb6ba215361e32516a49b",
+      "template": "templates/AGENTS.md.tmpl"
+    },
+    "docs/harness-briefing.md": {
+      "class": "managed",
+      "sha256": "c3bfa1082c82073508583bbfb7ee850e465e1f0afa68f9736ffcc36463b3da0b",
+      "template": "templates/harness-briefing.md"
+    },
+    "docs/architecture.md": {
+      "class": "seed",
+      "sha256": "d8e36855ef5cedb72bbf42e6b89577ef870f9ea027171ec367e4f7084c41c1b3",
+      "template": "templates/architecture.md.tmpl"
+    },
+    "docs/harness.md": {
+      "class": "managed",
+      "sha256": "3006a48f863e09a4a5b0f00372d3365c4c6d84309840b54c0766000971fafbcd",
+      "template": "templates/docs/harness.md"
+    },
+    "docs/glossary.md": {
+      "class": "managed",
+      "sha256": "2caaa5592c224792a1f40393bbbec3573467f3c2dbd14f4852cc50d16ba668fd",
+      "template": "templates/docs/glossary.md"
+    },
+    "docs/runbook.md": {
+      "class": "managed",
+      "sha256": "c8d257f1430e25bc6929d2fa960edb7c32b5bf3cfdc00a078b8df4ffb220e542",
+      "template": "templates/docs/runbook.md"
+    },
+    "docs/failure-log.md": {
+      "class": "seed",
+      "sha256": "c342a1da3f902ec545d53ae8f6ce39ca85107adc834150b3b88c6d05686a122e",
+      "template": "templates/docs/failure-log.md"
+    },
+    "docs/exec-plans/TEMPLATE.md": {
+      "class": "managed",
+      "sha256": "addcf16cb9d637d0f04f96345ef37cd263f7b59d5bdb606a6fd95104d7baca55",
+      "template": "templates/docs/exec-plans/TEMPLATE.md"
+    },
+    "docs/product-specs/TEMPLATE.md": {
+      "class": "managed",
+      "sha256": "2d8f1809a40363dcb2e0d34b88ddb45ac3697b1fe96dc14117d41bd044305051",
+      "template": "templates/docs/product-specs/TEMPLATE.md"
+    },
+    "docs/design-docs/TEMPLATE.md": {
+      "class": "managed",
+      "sha256": "a9dd5bafce079069e4b2772d1e8751f243579cfd4bcfd6011ad598c0b262ea18",
+      "template": "templates/docs/design-docs/TEMPLATE.md"
+    },
+    ".harness/budget.json": {
+      "class": "managed",
+      "sha256": "af7b84bd023efd1c02068ea9da7016c107e6be1e3ce75adb9f3672b2d8728f11",
+      "template": "templates/state/budget.json"
+    },
+    ".harness/config.json": {
+      "class": "managed",
+      "sha256": "2d4eef4400af40aa827da8c7828c05bd40e69818317c6728dd1cdde10263497a",
+      "template": "templates/state/config.json.tmpl"
+    },
+    ".harness/features.json": {
+      "class": "seed",
+      "sha256": "5c658959104309b7d23191f560790cfbe4cae74e8dc3414ad938c2935b250a5e",
+      "template": "templates/state/features.json.tmpl"
+    },
+    ".harness/progress.md": {
+      "class": "seed",
+      "sha256": "9382d4abd327539c118cb41867f7d275fde52165d26279e384665fc713387b94",
+      "template": "templates/state/progress.md.tmpl"
+    },
+    ".harness/handoff.md": {
+      "class": "seed",
+      "sha256": "d5d8fc132a797d8bdf3abd1dedc6edbbb4a4976153d147fd1917d6d231cc3802",
+      "template": "templates/state/handoff.md"
+    },
+    ".harness/decisions.md": {
+      "class": "seed",
+      "sha256": "c7a22e9aad2627e43cebeeda438c13a64f793d832bde8058687ebcbde3e62976",
+      "template": "templates/state/decisions.md"
+    },
+    ".harness/quality.md": {
+      "class": "seed",
+      "sha256": "2d16d144729151c57456e63e27269198cc711af4e53d9948f6adf6ea9ae8b689",
+      "template": "templates/state/quality.md"
+    },
+    ".harness/evaluator-rubric.md": {
+      "class": "managed",
+      "sha256": "006676cb0ef767b46e3ac61915aa223f164ab496eeeb74072e7e79944bc443c5",
+      "template": "templates/state/evaluator-rubric.md"
+    },
+    ".harness/clean-state-checklist.md": {
+      "class": "managed",
+      "sha256": "06e183c88484155da2ce7b40d76d5c2249a55f50abd9127ccd6d4f1d7fd8f3cc",
+      "template": "templates/state/clean-state-checklist.md"
+    },
+    ".harness/arch-rules.json": {
+      "class": "managed",
+      "sha256": "0e831f0f8de7d01def4a132d9b9a9f4ce0358ddc38eff54c15eedfb5095aa12e",
+      "template": "templates/state/arch-rules.json"
+    },
+    ".harness/features.schema.json": {
+      "class": "managed",
+      "sha256": "550cbff3a1933f6c6b1024c459897bf02950807e727ee49de0d0484858e84720",
+      "template": "templates/state/features.schema.json"
+    },
+    "docs/hosts/codex.md": {
+      "class": "managed",
+      "sha256": "f660593f541275fdbb60bdf7f3b92805704202b466dbaf955f51a04b697b397b",
+      "template": "templates/hosts/codex.md"
+    },
+    "docs/hosts/agy.md": {
+      "class": "managed",
+      "sha256": "bb2510c16d4bc84a0af381adfa1934ea5f252a0fdbd0989eb14c5f98527224ee",
+      "template": "templates/hosts/agy.md"
+    },
+    "docs/hosts/dsh.md": {
+      "class": "managed",
+      "sha256": "83ddf1b9dcaae7e9b959447e73f0b2be204a0312c74f3156364c623a45c89f79",
+      "template": "templates/hosts/dsh.md"
+    },
+    ".codex/config.toml": {
+      "class": "managed",
+      "sha256": "d9a3e184dc9879d3bb1a6d5f5b54fda1b6fc9b67156e4b94e07119e0808fd664",
+      "template": "templates/projections/codex/config.toml"
+    },
+    ".agents/hooks.json": {
+      "class": "managed",
+      "sha256": "0b78c99a0ab1741f876d6c8193cf946113b75a9659d00e7e8f8f6a9fe796f171",
+      "template": "templates/projections/agy/hooks.json"
+    },
+    ".harness/dsh-profile.patch.yaml": {
+      "class": "managed",
+      "sha256": "ff43916fbf4fa6c4214e4a9ee03c9105d4dabda549a0ecc6ef5f9f47d7cb4774",
+      "template": "templates/projections/dsh/profile.patch.yaml"
+    },
+    "README.md": {
+      "class": "seed",
+      "sha256": "1bc6a62cdc85c42761fd1615e20e8b0541d50b9f6f7b10e0b557aa965264bd3b",
+      "template": "templates/README.md.tmpl"
+    },
+    ".github/workflows/harness.yml": {
+      "class": "managed",
+      "sha256": "6f4709d3ff9db7debf59b9a115fadc6b6ad731c8b7fb9c5e206b4ddf1e2176b5",
+      "template": "templates/ci/harness.yml"
+    },
+    ".harness/trace/.gitkeep": {
+      "class": "managed",
+      "sha256": "278a44fdb9a38277f8861c1c395c2ccf8e550fcd7fa8b55565960b9b126cb1ef",
+      "template": "templates/state/trace/.gitkeep"
+    },
+    ".harness/audit/.gitkeep": {
+      "class": "managed",
+      "sha256": "e957bff578b1f6105290e8a8faf84dfba451a70fb73fd0139dcaa5575db29b3e",
+      "template": "templates/state/audit/.gitkeep"
+    }
+  }
+}

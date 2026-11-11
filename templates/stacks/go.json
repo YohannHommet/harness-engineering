@@ -1,0 +1,42 @@
+{
+  "id": "go",
+  "display_name": "Go",
+  "layer_diagram": "cmd -> internal -> pkg",
+  "boundary_rows": "| cmd to internal | thin wiring only, no business logic | review |\n| internal to pkg | pkg must not import internal | `.harness/arch-rules.json` |",
+  "commands": {
+    "install": {
+      "command": "go mod download",
+      "evidence": [
+        "go.mod"
+      ]
+    },
+    "typecheck": {
+      "command": "go vet ./...",
+      "evidence": [
+        "go.mod"
+      ]
+    },
+    "lint": {
+      "command": "golangci-lint run",
+      "evidence": [
+        ".golangci.yml"
+      ]
+    },
+    "test": {
+      "command": "go test ./...",
+      "evidence": [
+        "go.mod"
+      ]
+    },
+    "start": {
+      "command": "",
+      "evidence": []
+    }
+  },
+  "project_rules": [
+    "No `panic` in library code; return errors.",
+    "No ignored error returns (`_ =`).",
+    "No dependency added without approval."
+  ],
+  "purpose": "A Go project wired for long-running agent work."
+}

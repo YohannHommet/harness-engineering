@@ -1,0 +1,12 @@
+# Project-scoped Codex configuration for this harness.
+#
+# Codex honours project layers only once the project is trusted, so nothing
+# load-bearing lives here: AGENTS.md and .agents/skills load regardless.
+
+project_root_markers = [".git"]
+
+# Keep the combined instruction chain bounded; AGENTS.md targets well under this.
+project_doc_max_bytes = 32768
+
+# Do not let an unattended run widen its own permissions.
+approval_policy = "on-request"

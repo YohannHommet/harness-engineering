@@ -1,0 +1,42 @@
+{
+  "id": "python",
+  "display_name": "Python",
+  "layer_diagram": "entrypoints -> domain -> ports -> adapters",
+  "boundary_rows": "| entrypoint to domain | no I/O in the entrypoint | review |\n| domain to adapters | through protocols in ports/ | `.harness/arch-rules.json` |",
+  "commands": {
+    "install": {
+      "command": "pip install -e .",
+      "evidence": [
+        "pyproject.toml"
+      ]
+    },
+    "typecheck": {
+      "command": "mypy .",
+      "evidence": [
+        "mypy.ini"
+      ]
+    },
+    "lint": {
+      "command": "ruff check .",
+      "evidence": [
+        "ruff.toml"
+      ]
+    },
+    "test": {
+      "command": "pytest -q",
+      "evidence": [
+        "tests"
+      ]
+    },
+    "start": {
+      "command": "",
+      "evidence": []
+    }
+  },
+  "project_rules": [
+    "No `# type: ignore` without a written justification.",
+    "No mutable default arguments and no bare `except:`.",
+    "No dependency added without approval."
+  ],
+  "purpose": "A Python project wired for long-running agent work."
+}

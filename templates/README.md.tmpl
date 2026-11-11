@@ -1,0 +1,37 @@
+# {{project}}
+
+{{one_line_purpose}}
+
+This repository is wired for long-running AI agent work: a small instruction router, a durable
+state directory, an evidence gate and a fast verification sensor. The reasoning is in
+`docs/harness-briefing.md`.
+
+## Start here
+
+```bash
+./init.sh                 # install, verify, print the start command
+./scripts/status.sh       # one screen of state
+./scripts/gate.sh next    # the next feature to work on
+```
+
+## Where things live
+
+| Path | Purpose |
+| --- | --- |
+| `AGENTS.md` | the instruction router every agent session loads |
+| `.agents/rules/` | scoped rules, read when the task enters that domain |
+| `.agents/skills/` | procedures: bootstrap, spec-to-features, maker, checker, handoff |
+| `.agents/agents/` | subagent personas (maker, checker) |
+| `.harness/` | feature state, progress, budget, decisions, traces |
+| `docs/` | architecture, host contract, runbook, glossary, plans |
+| `scripts/` | verification sensor, gate, audit, context sensor, guard |
+
+## Working rules
+
+One feature at a time, declared verification before it can be called done, and a handoff when a
+session ends mid-feature. `AGENTS.md` is the contract; `docs/harness-briefing.md` explains why it
+exists.
+
+## Host
+
+{{host_pointer}}

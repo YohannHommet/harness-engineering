@@ -1,89 +1,89 @@
 # Harness Engineering Template
 
-A repository template that turns a codebase into a place where a coding agent can work for
-hours, across sessions, without losing the plot - and that works the same whether the agent is
-Claude Code, OpenAI Codex, Antigravity, or DeepSeek Harness.
+A provider-driven scaffold for repositories where AI coding agents do long-running work. It turns
+a codebase into a place an agent can work for hours, across sessions, without losing the plot - and
+it emits only the files your agent actually reads.
 
-The model decides what to write. The harness decides when it is allowed to call something done.
-This template is the harness: small instruction files, durable state, one fast verification
-sensor, a gate that cannot be talked out of, and an audit that fails when the harness itself
-rots.
+The model decides what to write. The harness decides when it may be called done. This repository
+is the harness: one instruction router, one capability tree in `.agents/`, durable state, a fast
+verification sensor, an evidence gate, and an audit that fails when the harness itself rots.
 
-## The problem it solves
+## Agent-agnostic by construction
 
-Agents with strong models still fail on real engineering work for environmental reasons:
+`AGENTS.md` and `.agents/` are the portable core. A provider profile then adds only what that host
+reads:
 
-| Failure | What it looks like | What this template does |
-| --- | --- | --- |
-| Verification gap | "Done" with no command ever run | `gate.sh pass` runs the check and records the evidence; status cannot be hand-edited |
-| Context loss | Session two relearns session one | Durable state in `.harness/`, a router entry file, JIT documents |
-| Scope sprawl | Five features started, none finished | WIP=1 enforced by the gate, scope lock per feature |
-| Premature victory | Code written, product broken | Three ordered completion layers, independent checker role |
-| Harness rot | The rules stop being true | `audit.sh` + `sense.sh` + CI fail on drift |
-| Host drift | Each agent reads a different file | One canonical corpus, generated adapters, `--check` in CI |
+| Provider | Emits | Reads | Notes |
+| --- | --- | --- | --- |
+| `generic` | `AGENTS.md`, `.agents/` | anything that reads AGENTS.md | safe default when the agent is unknown |
+| `codex` | + `.codex/config.toml`, `.codex/agents/*.toml` | `AGENTS.md`, `.agents/skills`, `.codex/` | 32 KiB combined chain; project `.codex/` is trust-gated |
+| `agy` | + `.agents/hooks.json` | `AGENTS.md`, `.agents/{rules,skills,agents}` | rules need `trigger` frontmatter or they are discarded |
+| `dsh` | + `.harness/dsh-profile.patch.yaml` | `AGENTS.md`, `.agents/skills` | 65,536-byte chain; subagents are plugins |
+| `all` | union of the above | all of them | only the selected provider's artifacts are emitted |
+
+There is no tool-specific instruction file: no `CLAUDE.md`, no `GEMINI.md`. One body, one directory,
+and a contract check that fails the build if a forbidden artifact appears.
 
 ## Quickstart
 
 ```bash
-# in a new or existing repository
-/path/to/harness-engineering/install.sh --target . --name "my-project"
-
-# 1. point the harness at your real commands
-$EDITOR .harness/config.json
-
-# 2. prove the harness works
-./scripts/verify.sh
+# scaffold a new project (or retrofit an existing one)
+/path/to/harness-engineering/scaffold.sh init --provider agy --target ../my-project --name my-project
 ```
 
-Then, in every agent session, the entry contract is:
+Then, in the new repository:
 
 ```bash
-./init.sh              # install, verify, print the start command
-./scripts/status.sh    # one screen of state
-./scripts/gate.sh next # the next feature to work on
+./init.sh                 # install, verify, print the start command
+./scripts/status.sh       # one screen of state
+./scripts/gate.sh next    # the next feature to work on
 ```
 
-## What is inside
+Editing the harness later is a supported operation, not a manual cleanup:
+
+```bash
+scaffold.sh switch  --provider codex --target .   # change host, remove orphans
+scaffold.sh upgrade --target .                    # re-render files you have not edited
+scaffold.sh check   --target . --strict           # provider contract, drift, unresolved markers
+scaffold.sh status  --target . --json             # exit 0/1, for CI
+scaffold.sh list-providers
+```
+
+## What a scaffold contains
 
 | Path | Subsystem | Purpose |
 | --- | --- | --- |
-| `AGENTS.md` | Instructions | Router loaded every turn: loop, rules, commands, host matrix, pointers |
-| `CLAUDE.md` | Instructions | Symlink, generated - one constitution, not two |
-| `.agents/rules/` | Instructions | Six scoped rule files, loaded when the task enters that domain |
-| `.agents/skills/` | Instructions | Procedures: bootstrap, spec-to-features, maker, checker, handoff |
+| `AGENTS.md` | Instructions | Router loaded every turn: loop, rules, commands, host pointer |
+| `.agents/rules/` | Instructions | Six scoped rules, loaded when the task enters that domain |
+| `.agents/skills/` | Instructions | bootstrasp, spec-to-features, maker, checker, handoff |
+| `.agents/agents/` | Instructions | maker and checker personas, for hosts that isolate subagents |
 | `.harness/features.json` | State | WIP=1 backlog, schema-validated, evidence-bearing |
-| `.harness/progress.md` | State | Verified state block plus append-only session log |
+| `.harness/progress.md` | State | Verified state plus an append-only session log |
 | `.harness/handoff.md` | State | Transfer document with a scope lock |
 | `.harness/budget.json` | Control | Autonomy level, turn and time caps, context budgets |
-| `.harness/decisions.md` | State | Why, and what was rejected - so it is not retried |
-| `.harness/arch-rules.json` | Feedback | Architecture invariants as data |
-| `scripts/verify.sh` | Feedback | The fast sensor; one line when green, full detail when red |
+| `.harness/decisions.md` | State | Why, and what was rejected, so it is not retried |
+| `scripts/verify.sh` | Feedback | The fast sensor: one line when green, detail when red |
 | `scripts/gate.sh` | Feedback | The only writer of feature status; evidence or nothing |
 | `scripts/audit.sh` | Feedback | Checks the harness against its own contract |
-| `scripts/sense.sh` | Feedback | Measures context budget: sizes, dead pointers, root clutter |
-| `scripts/status.sh` | Feedback | One-screen session state |
+| `scripts/sense.sh` | Feedback | Measures the context budget: sizes, dead pointers, clutter |
+| `scripts/check-provider.py` | Feedback | Fails when the tree violates the provider contract |
 | `scripts/guard.py` | Control | Fail-closed pre-tool policy |
 | `scripts/loop.py` | Control | Maker-checker loop with stop conditions the model cannot argue with |
-| `adapters/` | Portability | Generated per-host config; `sync.sh --check` fails CI on drift |
-| `docs/` | Knowledge | Architecture, runbook, glossary, failure log, plans, specs |
-| `tests/` | Feedback | Smoke test plus the harness self-test |
-| `.github/workflows/` | Feedback | CI: adapters, self-test, verification, context budget |
+| `docs/` | Knowledge | architecture, harness briefing, host contract, runbook, glossary, plans |
+| `evals/` | Feedback | Deterministic trace grader plus a negative-control case |
 
-## The operating loop
+## The three cadences
 
-Startup, in order: `pwd` -> `status.sh` -> last progress entry -> `init.sh` -> `verify.sh` ->
-fix the baseline if red -> take one feature. Closeout, in order: update progress -> move features
-through the gate -> write a handoff if not passing -> `closeout.sh` -> commit -> leave a clean
-restart path.
+1. **Sensor** - `./scripts/verify.sh` after each meaningful change. Fast, quiet when green.
+2. **Gate** - `./scripts/gate.sh` when a feature claims completion. The only writer of status.
+3. **Audit** - `./scripts/audit.sh` and `./scripts/sense.sh`. Checks the harness against itself.
 
-One feature at a time is not a style choice. A session splits its context across however many
-tasks it opens; below a threshold none of them finish, and a half-finished feature is worse than
-an untouched one.
+They answer different questions: is the code good now, may this be called done, and does the
+harness still enforce anything.
 
 ## Autonomy ladder
 
-`autonomy_level` in `.harness/budget.json`. Move up only when the failure you observe is
-structural, not when a task is merely hard.
+`autonomy_level` in `.harness/budget.json`. Move up only when the failure you observe is structural.
 
 | Level | Name | Adds |
 | --- | --- | --- |
@@ -93,83 +93,50 @@ structural, not when a task is merely hard.
 | 3 | maker-checker loop | Independent checker, loop controller, stop conditions |
 | 4 | graph | Multiple nodes, shared state, routing, human gates |
 
-## Sensor profiles
+Sensor cadence is separate: `profile: full` runs every sensor after each change, `profile: gate`
+runs them at acceptance only. Harness value is not monotonic in model strength, so this is a
+measured choice, not a default.
 
-Harness value is not monotonic in model strength: a measured case shows a cost-optimized model
-going from 3/10 to 10/10 with a full harness while a frontier model scored 10/10 either way and
-the harness cost roughly seven times more. So the cadence is a config key:
+## How the scaffold stays honest
 
-- `profile: full` - sensors after every meaningful change. Correct for smaller models, unfamiliar
-  codebases, security-relevant work.
-- `profile: gate` - sensors only at acceptance, independent gate unchanged.
+- `profiles/<id>.json` is the only place provider knowledge lives. No prose tables to drift.
+- Generated files are recorded in `.harness/manifest.json` with a SHA-256 and one of three
+  classes: **managed** (upgradeable), **seed** (yours after creation), **user** (never touched).
+- `--force` means exactly one thing: overwrite a managed file whose hash differs.
+- `./scaffold.sh self --check` regenerates this repository's own instance and fails CI on drift.
+- `./tests/harness-selftest.sh` proves every gate can fail: evidence-free passing, two active
+  features, a malformed feature id, an over-budget entry file, a dead pointer, a competing
+  `CLAUDE.md`, a missing skill, a nested skill, every provider's contract, provider switching,
+  denied commands, and the loop stop conditions.
 
-What changes with model capability is *when* sensors run, never *whether* an independent gate
-exists.
+## Templates you fill in
 
-## Hosts
-
-| Host | Reads | Enforcement | Notable limit |
-| --- | --- | --- | --- |
-| Claude Code | `CLAUDE.md` | hooks in `.claude/settings.json` | PreToolUse, PostToolUse, Stop |
-| Codex | `AGENTS.md` chain | approval policy | 32 KiB concatenated chain; approval config is global |
-| Antigravity | `AGENTS.md`, `GEMINI.md`, `.agents/rules/` | hooks | 24 KB per rule, silently cut; rules need `trigger` frontmatter |
-| DeepSeek Harness | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/` | plugin events | 65,536-byte instruction budget |
-
-Three of the four need nothing but `AGENTS.md`. Claude Code gets a generated link farm because it
-does not read `.agents/`. Anything generated is checked in CI: `./adapters/sync.sh --check`.
-
-## Verifying the harness itself
-
-```bash
-./tests/harness-selftest.sh
-```
-
-It copies the repository to a temporary directory, breaks one promise at a time, and asserts that
-the corresponding check rejects it: passing without evidence, two active features, a malformed
-feature id, an oversized entry file, a dead pointer, adapter drift, a denied command, and the loop
-stop conditions. A gate that cannot fail is decoration.
-
-## Adopting this in an existing repository
-
-1. Run `install.sh`. It refuses to overwrite an existing `AGENTS.md` unless you pass `--force`,
-   because two competing instruction files are worse than none.
-2. Put your real commands in `.harness/config.json`.
-3. Write your first three features with `.agents/skills/spec-to-features`.
-4. Run `./scripts/audit.sh` until green. That is the definition of "installed".
-5. Commit the harness separately from feature work.
-
-If the repository is legacy or "vibecoded", start at autonomy level 1, add one rule per observed
-failure, and only then raise the level. The failure log is the map, not a plan.
+`docs/architecture.md` is a seed, not boilerplate: it ships with the layer diagram for the chosen
+stack, an example boundary row, and `[NEEDS CLARIFICATION: ...]` markers where only a human or an
+agent with repository context can answer. `./scaffold.sh check` reports surviving markers;
+`--strict` makes them fatal in CI. `docs/harness-briefing.md` explains the concepts (five
+subsystems, three context tiers, the three cadences) in one screen.
 
 ## What this deliberately does not do
 
-- No sandbox and no container: that belongs to the host or the platform.
-- No LLM calls of its own: the harness is files plus scripts, so it cannot lie to you.
-- No hosted evaluation service: `evals/` is a local, deterministic grader, not a leaderboard.
-- No codebase map in the entry file: overviews cost context and were measured not to help; the
-  map is opt-in (`docs/architecture.md`).
-- No claim that any number here is universal: turn caps, context thresholds and instruction
-  budgets are starting points, and the budget file is meant to be edited after measuring.
+- No sandbox or container: that belongs to the host or the platform.
+- No LLM calls of its own: the harness is files and scripts, so it cannot lie to you.
+- No hosted evaluation: `evals/` is a local deterministic grader, not a leaderboard.
+- No Claude Code support in v2.0: see `.harness/decisions.md` and the provider research in
+  `docs/design-docs/`. Adding it back is a profile, not a rewrite.
+- No universal numbers: turn caps, context budgets and instruction limits are starting points to
+  measure and edit.
 
 ## Sources
 
 Distilled from the two course repositories ([learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering),
-[awesome-harness-engineering](https://github.com/walkinglabs/awesome-harness-engineering)) and from
-the public engineering literature they index:
-
-- Anthropic, [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) and [Harness design for long-running applications](https://www.anthropic.com/research/harness-design-long-running-apps)
-- OpenAI, [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
-- LangChain, [The anatomy of an agent harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness)
-- HumanLayer, [Skill issue: harness engineering for coding agents](https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents), [Writing a good CLAUDE.md](https://www.humanlayer.dev/blog/writing-a-good-claude-md), [Context-efficient backpressure](https://www.humanlayer.dev/blog/context-efficient-backpressure)
-- Manus, [Context engineering for AI agents](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
-- Martin Fowler / Thoughtworks, [Harness engineering](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html), [Are harnesses worth the cost?](https://martinfowler.com/articles/are-harnesses-worth-the-cost.html)
-- Inngest, [Your agent needs a harness, not a framework](https://www.inngest.com/blog/your-agent-needs-a-harness-not-a-framework)
-- Host documentation for Claude Code, Codex, Antigravity and DeepSeek Harness
-
-Where a number is a practitioner heuristic rather than a published measurement, this template
-says so in place. The 10-15% context "danger zone" and the 75-80% compaction trigger are
-heuristics to measure, not vendor-published thresholds.
+[awesome-harness-engineering](https://github.com/walkinglabs/awesome-harness-engineering)) and the
+public engineering literature they index, including Anthropic's long-running-agent harness reports,
+OpenAI's harness engineering post, LangChain's harness anatomy, HumanLayer on instruction files and
+backpressure, Manus on context engineering, and the Agent Skills and Antigravity customisation
+documentation. Where a number is a practitioner heuristic rather than a published measurement, this
+repository says so in place.
 
 ## License
 
-MIT. Use it as a GitHub template, or run `install.sh` into an existing repository.
+MIT.

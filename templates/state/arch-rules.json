@@ -1,0 +1,13 @@
+{
+  "$comment": "Architecture invariants as data. 'enforce invariants, not implementations'. An empty rules array is valid: the check passes and tells you to declare your first invariant.",
+  "layers": [
+    "types",
+    "config",
+    "repo",
+    "service",
+    "runtime",
+    "ui"
+  ],
+  "layer_order_comment": "Dependencies may only point forward in this list. providers.* is the single edge that may be imported by any layer.",
+  "rules": []
+}

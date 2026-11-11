@@ -2,7 +2,7 @@
   "$schema": "./features.schema.json",
   "project": "harness-engineering",
   "version": 1,
-  "last_updated": "2026-11-10",
+  "last_updated": "2026-11-12",
   "rules": {
     "single_active_feature": true,
     "passing_requires_evidence": true,
@@ -50,6 +50,69 @@
         }
       ],
       "notes": "This is the template's own first feature; keep it until the first real feature replaces it."
+    },
+    {
+      "id": "F-002",
+      "priority": 2,
+      "area": "scaffolding",
+      "title": "Provider-driven scaffolder (init, switch, check, status, self)",
+      "user_visible_behavior": "A new project is scaffolded for one provider and contains no artifacts of any other; switching providers removes orphans.",
+      "status": "passing",
+      "depends_on": [
+        "F-001"
+      ],
+      "scope": [
+        "scaffold.sh",
+        "lib/",
+        "profiles/",
+        "templates/",
+        "tests/harness-selftest.sh"
+      ],
+      "verification": [
+        "./tests/harness-selftest.sh"
+      ],
+      "evidence": [
+        {
+          "command": "./tests/harness-selftest.sh",
+          "exit": 0,
+          "timestamp": "2026-11-12T00:18:36",
+          "commit": "7b153f8",
+          "output_digest": "sha256:28ab556e2677cec7364951592f47df69e5f7b0acdf3daa3acb519337f6974aae",
+          "notes": "captured by gate.sh"
+        }
+      ],
+      "notes": "Selftest includes a provider matrix and a provider-switch case."
+    },
+    {
+      "id": "F-003",
+      "priority": 3,
+      "area": "templates",
+      "title": "Ready-to-fill templates and per-provider contracts",
+      "user_visible_behavior": "AGENTS.md is rendered complete, architecture.md is a fillable seed, and docs/hosts/<provider>.md documents exactly what the host reads.",
+      "status": "passing",
+      "depends_on": [
+        "F-002"
+      ],
+      "scope": [
+        "templates/",
+        "docs/hosts/",
+        "scripts/check-provider.py"
+      ],
+      "verification": [
+        "python3 scripts/check-provider.py",
+        "./scaffold.sh self --check"
+      ],
+      "evidence": [
+        {
+          "command": "python3 scripts/check-provider.py && ./scaffold.sh self --check",
+          "exit": 0,
+          "timestamp": "2026-11-12T00:18:37",
+          "commit": "7b153f8",
+          "output_digest": "sha256:32fc1616529f32e6120c88d9edf63d53241671ebde1fe1af24721fbbb903f094",
+          "notes": "captured by gate.sh"
+        }
+      ],
+      "notes": "check-provider.py fails on a competing instruction file, a missing required skill or a nested skill."
     }
   ]
 }

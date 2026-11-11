@@ -1,0 +1,41 @@
+{
+  "id": "dsh",
+  "display_name": "DeepSeek Harness",
+  "aliases": [
+    "deepseek"
+  ],
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "skills_root": ".agents/skills",
+  "agents_root": ".agents/agents",
+  "agent_formats": [
+    "md"
+  ],
+  "extras": [
+    {
+      "template": "projections/dsh/profile.patch.yaml",
+      "target": ".harness/dsh-profile.patch.yaml"
+    }
+  ],
+  "forbidden": [
+    "CLAUDE.md",
+    ".claude/",
+    ".codex/",
+    ".gemini/",
+    "GEMINI.md",
+    ".agents/workflows/"
+  ],
+  "limits": {
+    "instruction_chain_bytes": 65536,
+    "rule_file_bytes": 24000
+  },
+  "docs": [
+    "hosts/dsh.md"
+  ],
+  "notes": [
+    "instruction chain is AGENTS.md broad-to-specific, 65,536-byte budget, deduplicated by content",
+    "skills rank: .dsh/skills (100) then .agents/skills (200)",
+    "subagents are plugins on ctx.subagents, not project files"
+  ]
+}

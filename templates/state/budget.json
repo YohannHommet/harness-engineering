@@ -1,0 +1,78 @@
+{
+  "autonomy_level": 2,
+  "levels": {
+    "0": {
+      "name": "manual",
+      "description": "Human drives every step. Harness only supplies instructions and a verification command."
+    },
+    "1": {
+      "name": "single-session",
+      "description": "Agent completes one feature per session with a verification gate."
+    },
+    "2": {
+      "name": "multi-session",
+      "description": "Agent resumes across sessions using durable state; WIP=1 enforced. Default."
+    },
+    "3": {
+      "name": "maker-checker-loop",
+      "description": "Unattended loop: maker implements, independent checker judges, ratchet keeps or reverts."
+    },
+    "4": {
+      "name": "graph",
+      "description": "Multiple nodes over shared state, routing and human gates for parallel or long-horizon work."
+    }
+  },
+  "limits": {
+    "max_active_features": 1,
+    "max_turns_per_feature": 20,
+    "max_no_progress_rounds": 3,
+    "max_wall_clock_minutes": 240,
+    "max_spend_usd": 0,
+    "max_attempts_same_approach": 2,
+    "context": {
+      "working_memory_target_tokens": 40000,
+      "compact_at_percent": 75,
+      "entry_file_max_bytes": 6144,
+      "rule_file_max_bytes": 10240,
+      "doc_file_max_lines": 150,
+      "instructions_max_entry": 80,
+      "instructions_max_total": 180,
+      "entry_file_max_lines": 60,
+      "pruning": {
+        "keepLastAssistantTurns": 3,
+        "softTrim": {
+          "maxChars": 4000,
+          "headChars": 1500,
+          "tailChars": 1500
+        },
+        "hardClear": {
+          "thresholdChars": 50000
+        },
+        "note": "Defaults reported by Inngest's harness write-up; adjust to your model and measure."
+      },
+      "strategy": "compact",
+      "strategy_options": {
+        "compact": "summarize and continue in the same session; cheaper when the model handles long contexts well",
+        "reset": "document state in .harness/, start a fresh session, reload from artifacts; safer for small-context models",
+        "note": "Vendor guidance changed across model generations; pick per project and record the choice in .harness/decisions.md."
+      }
+    }
+  },
+  "stop_conditions": [
+    "All acceptance criteria for the active feature have passing evidence.",
+    "max_turns_per_feature or max_wall_clock_minutes is exceeded.",
+    "No new evidence for max_no_progress_rounds consecutive rounds.",
+    "An unresolvable blocker is documented in features.json notes.",
+    "The sentinel file .harness/STOP exists."
+  ],
+  "escalation": {
+    "human_approval_required": [
+      "deleting files outside the active feature scope",
+      "rewriting git history or force-pushing",
+      "changing verification commands, budgets or gates",
+      "adding a dependency or network call",
+      "touching credentials, CI secrets or deployment config"
+    ]
+  },
+  "sentinel": ".harness/STOP"
+}

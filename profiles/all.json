@@ -1,0 +1,50 @@
+{
+  "id": "all",
+  "display_name": "All supported agents",
+  "aliases": [
+    "multi"
+  ],
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "skills_root": ".agents/skills",
+  "agents_root": ".agents/agents",
+  "agent_formats": [
+    "md",
+    "toml"
+  ],
+  "extras": [
+    {
+      "template": "projections/codex/config.toml",
+      "target": ".codex/config.toml"
+    },
+    {
+      "template": "projections/agy/hooks.json",
+      "target": ".agents/hooks.json"
+    },
+    {
+      "template": "projections/dsh/profile.patch.yaml",
+      "target": ".harness/dsh-profile.patch.yaml"
+    }
+  ],
+  "forbidden": [
+    "CLAUDE.md",
+    ".claude/",
+    ".gemini/",
+    "GEMINI.md",
+    ".agents/workflows/"
+  ],
+  "limits": {
+    "instruction_chain_bytes": 32768,
+    "rule_file_bytes": 24000
+  },
+  "docs": [
+    "hosts/codex.md",
+    "hosts/agy.md",
+    "hosts/dsh.md"
+  ],
+  "notes": [
+    "shared .agents/skills tree written once; provider files are disjoint",
+    "AGENTS.md is the only shared instruction spine"
+  ]
+}

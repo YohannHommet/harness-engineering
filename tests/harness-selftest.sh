@@ -39,7 +39,7 @@ echo "== baseline =="
 DIR="$(fresh_copy)"
 expect "healthy repository passes the audit" pass "$DIR" ./scripts/audit.sh
 expect "healthy repository passes the gate" pass "$DIR" ./scripts/gate.sh check
-expect "adapters are in sync" pass "$DIR" ./adapters/sync.sh --check
+expect "provider contract holds" pass "$DIR" ./scripts/check-provider.py
 rm -rf "$DIR"
 
 echo "== gate: evidence is mandatory =="
@@ -104,11 +104,65 @@ printf '\n[dead](docs/does-not-exist.md)\n' >> "$DIR/AGENTS.md"
 expect "a dead pointer fails the audit" fail "$DIR" ./scripts/audit.sh --fast
 rm -rf "$DIR"
 
-echo "== adapter drift =="
+echo "== provider contract =="
 DIR="$(fresh_copy)"
-rm -f "$DIR/CLAUDE.md"
-expect "missing CLAUDE.md is detected" fail "$DIR" ./adapters/sync.sh --check
+printf '# stray tool-specific file\n' > "$DIR/CLAUDE.md"
+expect "a competing CLAUDE.md is rejected" fail "$DIR" ./scripts/check-provider.py
 rm -rf "$DIR"
+DIR="$(fresh_copy)"
+rm -rf "$DIR/.agents/skills/maker"
+expect "a missing skill is rejected" fail "$DIR" ./scripts/check-provider.py
+rm -rf "$DIR"
+DIR="$(fresh_copy)"
+mkdir -p "$DIR/.agents/skills/nested/deep"
+printf -- '---\nname: deep\ndescription: nested\n---\n' > "$DIR/.agents/skills/nested/deep/SKILL.md"
+expect "a nested skill is rejected (hosts do not discover it)" fail "$DIR" ./scripts/check-provider.py
+rm -rf "$DIR"
+
+echo "== provider matrix =="
+for PROVIDER in generic codex agy dsh all; do
+  OUT="$(mktemp -d)"
+  ( cd "$REPO" && ./scaffold.sh init --provider "$PROVIDER" --target "$OUT" --name matrix-proj >/dev/null 2>&1 )
+  if ( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/check-provider.py >/dev/null 2>&1 ); then
+    ok "$PROVIDER: scaffold passes its own provider contract"
+  else
+    bad "$PROVIDER: scaffold failed its provider contract"
+  fi
+  case "$PROVIDER" in
+    agy)
+      [ -f "$OUT/.agents/hooks.json" ] && [ ! -e "$OUT/.codex" ] && [ ! -e "$OUT/CLAUDE.md" ] \
+        && ok "agy: emits .agents/hooks.json, omits .codex and CLAUDE.md" \
+        || bad "agy: wrong file set"
+      ;;
+    codex)
+      [ -f "$OUT/.codex/config.toml" ] && [ -f "$OUT/.codex/agents/maker.toml" ] && [ ! -e "$OUT/.agents/hooks.json" ] \
+        && ok "codex: emits .codex config and agent TOML, omits agy hooks" \
+        || bad "codex: wrong file set"
+      ;;
+    dsh)
+      [ -f "$OUT/.harness/dsh-profile.patch.yaml" ] && [ ! -e "$OUT/.codex" ] \
+        && ok "dsh: emits the profile patch only" \
+        || bad "dsh: wrong file set"
+      ;;
+    all)
+      [ -f "$OUT/.codex/agents/maker.toml" ] && [ -f "$OUT/.agents/hooks.json" ] && [ -f "$OUT/.harness/dsh-profile.patch.yaml" ] \
+        && ok "all: emits every disjoint provider artifact" \
+        || bad "all: missing a provider artifact"
+      ;;
+  esac
+  rm -rf "$OUT"
+done
+
+echo "== provider switch =="
+OUT="$(mktemp -d)"
+( cd "$REPO" && ./scaffold.sh init --provider codex --target "$OUT" --name switch-proj >/dev/null 2>&1 )
+( cd "$REPO" && ./scaffold.sh switch --provider agy --target "$OUT" >/dev/null 2>&1 )
+if [ ! -e "$OUT/.codex" ] && [ -f "$OUT/.agents/hooks.json" ]; then
+  ok "switching provider removes the previous provider's artifacts"
+else
+  bad "switching provider left orphans"
+fi
+rm -rf "$OUT"
 
 echo "== guard =="
 DIR="$(fresh_copy)"

@@ -1,0 +1,44 @@
+# Architecture
+
+{{project}} - {{stack_summary}}
+
+This is the map an agent reads before changing structure. It is deliberately short: boundaries
+and invariants, not a tour of the codebase. Keep it under ~150 lines and put module-specific
+notes next to the module in a leaf `AGENTS.md`.
+
+## System in one paragraph
+
+[NEEDS CLARIFICATION: What does this system do, for whom, and what does it explicitly not do?]
+
+## Layers
+
+Dependencies point one way. Intended order for this stack:
+
+    {{layer_diagram}}
+
+| Boundary | Rule | Enforced by |
+| --- | --- | --- |
+{{boundary_rows}}
+
+Anything expressible as a forbidden import or path belongs in `.harness/arch-rules.json`, not in
+this prose: `./scripts/check-arch.py` runs it on every verification.
+
+## Invariants
+
+[NEEDS CLARIFICATION: List the properties that must hold whatever the feature. Examples: money in
+integer minor units; every external call has a timeout; one writer per file.]
+
+## Data flow
+
+[NEEDS CLARIFICATION: Where data enters, where it is validated, where it is persisted, and which
+layer may log it.]
+
+## Failure behavior
+
+[NEEDS CLARIFICATION: What happens when a dependency is down, a payload is malformed, or a write is
+partially applied. Agents invent error handling when this is not written down.]
+
+## Open risks
+
+[NEEDS CLARIFICATION: Known weak points, each with a pointer to the exec plan or decision that
+tracks it.]

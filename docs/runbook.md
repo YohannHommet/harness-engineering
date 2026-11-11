@@ -17,7 +17,11 @@ costs more than a missing one.
 | Session state screen | `./scripts/status.sh` |
 | Closeout | `./scripts/closeout.sh` |
 | Run the loop controller | `./scripts/loop.py next` |
-| Install into another repo | `./install.sh --target ../project` |
+| Scaffold a new project | `./scaffold.sh init --provider agy --target ../project` |
+| Change provider | `./scaffold.sh switch --provider codex --target .` |
+| Upgrade harness files | `./scaffold.sh upgrade --target .` |
+| Provider contract | `./scripts/check-provider.py` |
+| Scaffold status (CI) | `./scaffold.sh status --json` |
 
 ## Common failures and what they mean
 
@@ -28,7 +32,8 @@ costs more than a missing one.
 | `gate.sh check` reports E010 | two features in progress | block one, finish the other |
 | `audit.sh` fails on the entry file | it grew past budget | move detail into `docs/`, leave a pointer |
 | `sense.sh` reports dead pointers | a document was renamed | fix the pointer in the same change |
-| `adapters sync --check` fails | host adapters drifted | run `./adapters/sync.sh` |
+| `scaffold.sh check` fails | forbidden or missing provider artifact | run `./scaffold.sh check --strict` for detail |
+| `check-provider.py` fails | the tree does not match `.harness/provider.json` | re-run `./scaffold.sh init` or delete the foreign file |
 | The agent keeps re-reading the same file | state is not written down | update `.harness/progress.md` and handoff |
 | The agent claims done without proof | gate was bypassed | never accept a status edit; re-run the gate |
 
@@ -43,7 +48,8 @@ costs more than a missing one.
 ## Environment
 
 - Runtime pinning: `.tool-versions` (or the equivalent for your stack).
-- Python 3.8+ is required by `scripts/state.py`, `scripts/guard.py` and `adapters/sync.sh`.
+- Python 3.8+ is required by `scripts/state.py`, `scripts/guard.py`, `scripts/check-provider.py`
+  and `lib/scaffold.py`.
 - Everything else is bash and git; no other dependency is required for the harness itself.
 - An exported `CDPATH` makes `cd` echo the resolved path, which corrupts `$(cd ... && pwd)` and
   silently breaks root discovery. Every script clears it before doing anything; if you add a

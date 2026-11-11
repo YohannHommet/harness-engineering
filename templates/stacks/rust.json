@@ -1,0 +1,42 @@
+{
+  "id": "rust",
+  "display_name": "Rust",
+  "layer_diagram": "bin -> domain -> ports -> adapters",
+  "boundary_rows": "| bin to domain | wiring only | review |\n| domain to adapters | through traits in ports | `.harness/arch-rules.json` |",
+  "commands": {
+    "install": {
+      "command": "cargo fetch",
+      "evidence": [
+        "Cargo.toml"
+      ]
+    },
+    "typecheck": {
+      "command": "cargo check",
+      "evidence": [
+        "Cargo.toml"
+      ]
+    },
+    "lint": {
+      "command": "cargo clippy -- -D warnings",
+      "evidence": [
+        "Cargo.toml"
+      ]
+    },
+    "test": {
+      "command": "cargo test",
+      "evidence": [
+        "Cargo.toml"
+      ]
+    },
+    "start": {
+      "command": "",
+      "evidence": []
+    }
+  },
+  "project_rules": [
+    "No `unwrap()`/`expect()` on fallible paths outside tests.",
+    "No `unsafe` without a safety comment and a test.",
+    "No dependency added without approval."
+  ],
+  "purpose": "A Rust project wired for long-running agent work."
+}

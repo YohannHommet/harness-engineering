@@ -1,0 +1,29 @@
+# Progress Log
+
+Rewrite the **Current Verified State** block every session. Append a **Session NNN** entry at
+closeout. Never delete old entries: the log is append-only so a future session can tell what
+was verified when, and what was merely claimed.
+
+## Current Verified State
+
+- Repository root: {{project}}
+- Standard startup path: `./init.sh`
+- Standard verification path: `./scripts/verify.sh`
+- Highest-priority unfinished feature: F-001 bootstrap
+- Total features passing / total: 0 / 2
+- Current blocker: none
+- Last green verification: not run yet
+
+## Session Log
+
+### Session 001
+
+- Date: {{today}}
+- Goal: bootstrap the harness in this repository.
+- Completed:
+- Verification run:
+- Evidence captured (command + exit + commit):
+- Commits:
+- Files or artifacts updated:
+- Known risk or unresolved issue:
+- Next best step: fill `docs/architecture.md` and `.harness/config.json`, then `./scripts/gate.sh pass F-001 -- ./scripts/verify.sh`

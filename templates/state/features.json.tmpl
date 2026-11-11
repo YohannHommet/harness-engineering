@@ -1,0 +1,47 @@
+{
+  "$schema": "./features.schema.json",
+  "project": "{{project}}",
+  "version": 1,
+  "last_updated": "{{today}}",
+  "rules": {
+    "single_active_feature": true,
+    "passing_requires_evidence": true,
+    "do_not_skip_verification": true,
+    "status_is_written_by_gate": "Use scripts/gate.sh start|pass|block; never hand-edit status.",
+    "scope_lock": "Only files inside the active feature's declared scope may change."
+  },
+  "status_legend": {
+    "not_started": "Work has not begun.",
+    "in_progress": "The single active task. Exactly one feature may hold this status.",
+    "blocked": "A documented blocker prevents progress. Record it in notes.",
+    "passing": "The declared verification ran, exited 0, and its evidence object is attached."
+  },
+  "features": [
+    {
+      "id": "F-001",
+      "priority": 1,
+      "area": "bootstrap",
+      "title": "Bootstrap: the harness is configured and verifies itself",
+      "user_visible_behavior": "A fresh session runs ./init.sh and ./scripts/verify.sh successfully with no prior context.",
+      "status": "not_started",
+      "depends_on": [],
+      "scope": [".harness/config.json", "docs/architecture.md", "AGENTS.md"],
+      "verification": ["./scripts/verify.sh"],
+      "evidence": [],
+      "notes": "Fill docs/architecture.md and the commands in .harness/config.json, then gate this feature."
+    },
+    {
+      "id": "F-002",
+      "priority": 2,
+      "area": "core",
+      "title": "First observable behavior of the product",
+      "user_visible_behavior": "Replace with the first concrete behavior a user can see.",
+      "status": "not_started",
+      "depends_on": ["F-001"],
+      "scope": [],
+      "verification": ["[NEEDS CLARIFICATION: the command that proves this behavior]"],
+      "evidence": [],
+      "notes": "Turn the product spec into features: .agents/skills/spec-to-features"
+    }
+  ]
+}
