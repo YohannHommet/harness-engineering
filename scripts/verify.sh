@@ -52,8 +52,7 @@ has_sensor() {
 }
 
 has_sensor audit && run_phase "harness audit" "./scripts/audit.sh --fast"
-run_phase "rule dialect" "./scripts/check-rules.py"
-run_phase "provider contract" "./scripts/check-provider.py"
+run_phase "layout" "./scripts/check-layout.py"
 has_sensor typecheck && run_phase "typecheck" "$(cfg commands.typecheck)"
 has_sensor lint && run_phase "lint" "$(cfg commands.lint)"
 has_sensor test && run_phase "test" "$(cfg commands.test)"

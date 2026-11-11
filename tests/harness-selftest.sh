@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
-# Harness self-test: proves the harness actually fails when it should.
+# Harness self-test: proves the harness fails when it should.
 #
-# A gate that cannot fail is decoration. This script copies the repository to a
-# temporary directory, breaks one promise at a time, and asserts that the
-# corresponding check rejects it.
+# A gate that cannot fail is decoration. This copies the repository, breaks one promise at a
+# time, and asserts that the corresponding check rejects it. It also scaffolds throwaway
+# projects to prove the generator emits a portable layout and nothing host-specific.
 set -euo pipefail
-# A caller-exported CDPATH makes 'cd' echo the resolved path and corrupts
-# command substitution; clear it before any root discovery.
 unset CDPATH
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 PASS=0
 FAIL=0
 
-ok()   { printf '[PASS] %s\n' "$1"; PASS=$((PASS + 1)); }
-bad()  { printf '[FAIL] %s\n' "$1"; FAIL=$((FAIL + 1)); }
+ok()  { printf '[PASS] %s\n' "$1"; PASS=$((PASS + 1)); }
+bad() { printf '[FAIL] %s\n' "$1"; FAIL=$((FAIL + 1)); }
 
 fresh_copy() {
   local dir
@@ -39,7 +37,7 @@ echo "== baseline =="
 DIR="$(fresh_copy)"
 expect "healthy repository passes the audit" pass "$DIR" ./scripts/audit.sh
 expect "healthy repository passes the gate" pass "$DIR" ./scripts/gate.sh check
-expect "provider contract holds" pass "$DIR" ./scripts/check-provider.py
+expect "healthy repository satisfies the layout" pass "$DIR" ./scripts/check-layout.py
 rm -rf "$DIR"
 
 echo "== gate: evidence is mandatory =="
@@ -62,12 +60,8 @@ python3 - "$DIR" <<'PY'
 import json, sys
 path = sys.argv[1] + "/.harness/features.json"
 data = json.load(open(path))
-second = dict(data["features"][0])
-second["id"] = "F-002"
-second["title"] = "second"
-second["priority"] = 2
-data["features"][0]["status"] = "in_progress"
-second["status"] = "in_progress"
+second = dict(data["features"][0]); second["id"] = "F-999"; second["priority"] = 9
+data["features"][0]["status"] = "in_progress"; second["status"] = "in_progress"
 data["features"].append(second)
 json.dump(data, open(path, "w"), indent=2)
 PY
@@ -79,20 +73,18 @@ DIR="$(fresh_copy)"
 python3 - "$DIR" <<'PY'
 import json, sys
 path = sys.argv[1] + "/.harness/features.json"
-data = json.load(open(path))
-data["features"][0]["id"] = "bad-id"
+data = json.load(open(path)); data["features"][0]["id"] = "bad-id"
 json.dump(data, open(path, "w"), indent=2)
 PY
 expect "a malformed feature id is rejected" fail "$DIR" ./scripts/state.py validate
 rm -rf "$DIR"
 
-echo "== entry file budget =="
+echo "== context budget =="
 DIR="$(fresh_copy)"
 python3 - "$DIR" <<'PY'
 import sys
-path = sys.argv[1] + "/AGENTS.md"
-with open(path, "a") as fh:
-    fh.write("\n" + ("padding line that should never be in an entry file\n" * 400))
+with open(sys.argv[1] + "/AGENTS.md", "a") as fh:
+    fh.write("\n" + ("padding that should never be in an entry file\n" * 400))
 PY
 expect "an oversized entry file fails the audit" fail "$DIR" ./scripts/audit.sh --fast
 expect "the context sensor flags it" fail "$DIR" ./scripts/sense.sh
@@ -104,65 +96,86 @@ printf '\n[dead](docs/does-not-exist.md)\n' >> "$DIR/AGENTS.md"
 expect "a dead pointer fails the audit" fail "$DIR" ./scripts/audit.sh --fast
 rm -rf "$DIR"
 
-echo "== provider contract =="
-DIR="$(fresh_copy)"
-printf '# stray tool-specific file\n' > "$DIR/CLAUDE.md"
-expect "a competing CLAUDE.md is rejected" fail "$DIR" ./scripts/check-provider.py
-rm -rf "$DIR"
+echo "== layout conventions =="
 DIR="$(fresh_copy)"
 rm -rf "$DIR/.agents/skills/maker"
-expect "a missing skill is rejected" fail "$DIR" ./scripts/check-provider.py
+expect "a missing skill is rejected" fail "$DIR" ./scripts/check-layout.py
 rm -rf "$DIR"
 DIR="$(fresh_copy)"
 mkdir -p "$DIR/.agents/skills/nested/deep"
-printf -- '---\nname: deep\ndescription: nested\n---\n' > "$DIR/.agents/skills/nested/deep/SKILL.md"
-expect "a nested skill is rejected (hosts do not discover it)" fail "$DIR" ./scripts/check-provider.py
+printf -- '---\nname: deep\ndescription: nested skill\n---\n' > "$DIR/.agents/skills/nested/deep/SKILL.md"
+expect "a nested skill is rejected" fail "$DIR" ./scripts/check-layout.py
+rm -rf "$DIR"
+DIR="$(fresh_copy)"
+printf -- '---\ntrigger: model_decision\n---\n\n# rule with no description\n' > "$DIR/.agents/rules/99-bad.md"
+expect "a rule without a description is rejected" fail "$DIR" ./scripts/check-layout.py
+rm -rf "$DIR"
+DIR="$(fresh_copy)"
+printf -- '---\nname: wrong-name\ndescription: mismatch\n---\n\n# skill\n' > "$DIR/.agents/skills/maker/SKILL.md"
+expect "a skill whose name does not match its folder is rejected" fail "$DIR" ./scripts/check-layout.py
 rm -rf "$DIR"
 
-echo "== provider matrix =="
-for PROVIDER in generic codex agy dsh all; do
-  OUT="$(mktemp -d)"
-  ( cd "$REPO" && ./scaffold.sh init --provider "$PROVIDER" --target "$OUT" --name matrix-proj >/dev/null 2>&1 )
-  if ( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/check-provider.py >/dev/null 2>&1 ); then
-    ok "$PROVIDER: scaffold passes its own provider contract"
-  else
-    bad "$PROVIDER: scaffold failed its provider contract"
-  fi
-  case "$PROVIDER" in
-    agy)
-      [ -f "$OUT/.agents/hooks.json" ] && [ ! -e "$OUT/.codex" ] && [ ! -e "$OUT/CLAUDE.md" ] \
-        && ok "agy: emits .agents/hooks.json, omits .codex and CLAUDE.md" \
-        || bad "agy: wrong file set"
-      ;;
-    codex)
-      [ -f "$OUT/.codex/config.toml" ] && [ -f "$OUT/.codex/agents/maker.toml" ] && [ ! -e "$OUT/.agents/hooks.json" ] \
-        && ok "codex: emits .codex config and agent TOML, omits agy hooks" \
-        || bad "codex: wrong file set"
-      ;;
-    dsh)
-      [ -f "$OUT/.harness/dsh-profile.patch.yaml" ] && [ ! -e "$OUT/.codex" ] \
-        && ok "dsh: emits the profile patch only" \
-        || bad "dsh: wrong file set"
-      ;;
-    all)
-      [ -f "$OUT/.codex/agents/maker.toml" ] && [ -f "$OUT/.agents/hooks.json" ] && [ -f "$OUT/.harness/dsh-profile.patch.yaml" ] \
-        && ok "all: emits every disjoint provider artifact" \
-        || bad "all: missing a provider artifact"
-      ;;
-  esac
-  rm -rf "$OUT"
-done
-
-echo "== provider switch =="
+echo "== scaffold: portable output =="
 OUT="$(mktemp -d)"
-( cd "$REPO" && ./scaffold.sh init --provider codex --target "$OUT" --name switch-proj >/dev/null 2>&1 )
-( cd "$REPO" && ./scaffold.sh switch --provider agy --target "$OUT" >/dev/null 2>&1 )
-if [ ! -e "$OUT/.codex" ] && [ -f "$OUT/.agents/hooks.json" ]; then
-  ok "switching provider removes the previous provider's artifacts"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name portable-proj >/dev/null 2>&1 )
+expect "scaffolded project verifies" pass "$OUT" ./scripts/verify.sh
+expect "scaffolded project audits clean" pass "$OUT" ./scripts/audit.sh
+if [ ! -e "$OUT/CLAUDE.md" ] && [ ! -e "$OUT/.claude" ] && [ ! -e "$OUT/.codex" ] \
+   && [ ! -d "$OUT/docs/hosts" ] && [ ! -d "$OUT/profiles" ]; then
+  ok "scaffold emits no vendor configuration"
 else
-  bad "switching provider left orphans"
+  bad "scaffold emitted host-specific files"
+fi
+if [ -f "$OUT/docs/agent-integration.md" ] && [ -f "$OUT/docs/standards.md" ] && [ -f "$OUT/CHANGELOG.md" ]; then
+  ok "scaffold ships the standards and integration docs"
+else
+  bad "scaffold is missing standards or integration docs"
 fi
 rm -rf "$OUT"
+
+echo "== scaffold: stack detection =="
+OUT="$(mktemp -d)"
+printf '{"name":"proj","scripts":{"test":"vitest run","dev":"vite"}}\n' > "$OUT/package.json"
+printf '{"compilerOptions":{}}\n' > "$OUT/tsconfig.json"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name stack-proj >/dev/null 2>&1 )
+if python3 - "$OUT" <<'PY'
+import json, sys
+commands = json.load(open(sys.argv[1] + "/.harness/config.json"))["commands"]
+assert commands["test"] == "npm test", commands
+assert commands["start"] == "npm run dev", commands
+assert commands["typecheck"] == "npx tsc --noEmit", commands
+PY
+then ok "node stack fills commands from evidence"; else bad "stack detection did not fill commands"; fi
+rm -rf "$OUT"
+
+echo "== scaffold: refuses to clobber =="
+OUT="$(mktemp -d)"
+printf '# existing\n' > "$OUT/AGENTS.md"
+CODE=0
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name clash >/dev/null 2>&1 ) || CODE=$?
+if [ "$CODE" -ne 0 ] && [ "$(head -1 "$OUT/AGENTS.md")" = "# existing" ]; then
+  ok "an existing AGENTS.md is not overwritten without --force"
+else
+  bad "scaffold clobbered an existing AGENTS.md"
+fi
+rm -rf "$OUT"
+
+echo "== instance drift =="
+DIR="$(fresh_copy)"
+printf '\n<!-- drift -->\n' >> "$DIR/AGENTS.md"
+expect "an edited managed entry file fails the drift check" fail "$DIR" ./scaffold.sh self --check
+rm -rf "$DIR"
+
+echo "== upgrade keeps local edits =="
+DIR="$(fresh_copy)"
+printf '\nlocal note\n' >> "$DIR/docs/runbook.md"
+( cd "$DIR" && HARNESS_ROOT="$DIR" ./scaffold.sh self >/dev/null 2>&1 ) || true
+if grep -q "local note" "$DIR/docs/runbook.md"; then
+  ok "self refuses to overwrite a locally edited managed file"
+else
+  bad "self overwrote a locally edited managed file"
+fi
+rm -rf "$DIR"
 
 echo "== guard =="
 DIR="$(fresh_copy)"

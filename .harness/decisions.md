@@ -77,3 +77,22 @@ does not see them will spend an hour re-deciding.
   carry a file no supported host needs.
 - **Constraint created:** `audit.sh` fails if `CLAUDE.md` or `GEMINI.md` appears in the tree.
 
+## D-010: Standards-based and provider-neutral
+
+- **Date:** 2026-11-12
+- **Decision:** the repository ships no provider-specific configuration and the scaffolder has no
+  provider flag. It follows two public conventions instead: **AGENTS.md** for instructions and
+  **`.agents/skills` (Agent Skills)** for procedures. Rules, personas, state and scripts are
+  ordinary files; a runtime integrates by reading `AGENTS.md`, registering the skills, and calling
+  `scripts/verify.sh` / `scripts/gate.sh`.
+- **Why:** every provider-specific artifact (hook manifest, profile patch, agent TOML projection,
+  per-host docs) is knowledge that rots at the speed of a vendor release, and it fragments one
+  repository into several configurations. The portable layer is the one that survives tool churn,
+  and it is the layer an industry standard can carry.
+- **Rejected alternative:** keep per-provider profiles behind a flag. It works, but the repository
+  still carries the knowledge and the maintenance, and the user asked for agnosticism.
+- **Supersedes:** D-008 (provider-driven scaffolding) and the provider half of D-009.
+- **Constraint created:** `check-layout.py` enforces the conventions; `docs/standards.md` lists
+  which published standard applies where; `docs/agent-integration.md` is the single place that
+  explains how any runtime binds to the repository.
+

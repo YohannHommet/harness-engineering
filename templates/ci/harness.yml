@@ -17,8 +17,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Provider contract
-        run: ./scripts/check-provider.py
+      - name: Layout contract
+        run: ./scripts/check-layout.py
 
       - name: Verification sensor
         run: ./scripts/verify.sh

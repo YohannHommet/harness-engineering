@@ -18,7 +18,7 @@ alone: what this is, how to start it, how to verify it, what is unfinished, and 
 - Stack and versions: manifest, lockfile, runtime pin.
 - The real commands: install, typecheck, lint, test, start. Find them, do not invent them.
 - Existing tests: run them now. Record whether the baseline is green.
-- Existing instructions: `AGENTS.md`, `CLAUDE.md`, editor rules, contributing docs.
+- Existing instructions: `AGENTS.md`, editor or linter rules, contributing docs.
 - Directory shape and the boundaries that already exist.
 
 Do not write a codebase map into the entry file. If a map is useful, write it to

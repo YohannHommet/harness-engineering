@@ -1,8 +1,8 @@
 # Provider-driven scaffolding (proposal)
 
-- **Status:** Accepted (2026-11-12). Claude Code support dropped; providers are
-  `generic | codex | agy | dsh | all`. The research below is kept as the evidence trail, including
-  the Claude Code findings that motivated removing it.
+- **Status:** Superseded (2026-11-12) by D-010: the provider model itself was removed in template
+  3.0.0. This document is kept as the evidence trail for why host-specific configuration does not
+  belong in a repository - including the Claude Code findings that first motivated dropping it.
 - **Date:** 2026-11-10
 - **Supersedes:** the single-install model of `install.sh` and the four-host table in `AGENTS.md`
 

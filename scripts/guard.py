@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Pre-tool policy: a fail-closed execution boundary written as code.
 
-Rules live in .harness/config.json (guards.deny, guards.ask) plus a small built-in
-floor of operations that no repository should allow an unattended agent to run.
-This is deliberately stateless: a cached permission decision is a security bug in
-a harness, because the same command can be dangerous in a different context.
+No host configuration ships with this repository. Wire the guard wherever your runtime
+offers a pre-execution hook, and treat exit 2 as "block, and show the reason":
 
-Wire it as a PreToolUse hook:
-  Claude Code : ./adapters/sync.sh installs .claude/settings.json
-  Antigravity : ./adapters/antigravity/hooks.json
-  Codex/dsh   : call it from your own plugin or wrapper
+    <runtime hook>  python3 scripts/guard.py
+    <json consumer> python3 scripts/guard.py --json
 
-Modes:
-  --host generic  exit 2 on deny (stderr carries the reason), exit 0 otherwise
-  --host claude   print the Claude Code hook decision JSON
+Rules come from .harness/config.json (guards.deny, guards.ask) plus a small built-in floor
+of operations no repository should allow an unattended agent to run. The check is
+deliberately stateless: a cached permission decision is a security bug, because the same
+command can be dangerous in a different context.
+
+    ./scripts/guard.py --command "rm -rf /"     # exit 2
+    ./scripts/guard.py --command "ls -la"       # exit 0
+    ./scripts/guard.py --stdin-json < hook.json
 """
 import argparse
 import json
@@ -55,8 +56,8 @@ PROTECTED_STATE = ".harness/features.json"
 
 def load_config():
     try:
-        with open(CONFIG, "r", encoding="utf-8") as fh:
-            return json.load(fh)
+        with open(CONFIG, "r", encoding="utf-8") as handle:
+            return json.load(handle)
     except (OSError, json.JSONDecodeError):
         return {}
 
@@ -68,28 +69,33 @@ def decide(command, paths, config):
     deny.extend(BUILTIN_DENY)
     ask.extend(BUILTIN_ASK)
 
+    segments = [part.strip() for part in re.split(r"&&|\|\||[;|]", command) if part.strip()] if command else []
+    candidates = ([command] + segments) if command else []
+
     for pattern, reason in deny:
-        if command and re.search(pattern, command):
-            return "deny", reason
+        for candidate in candidates:
+            if candidate and re.search(pattern, candidate):
+                return "deny", reason
     for path in paths:
         resolved = os.path.abspath(os.path.expanduser(path))
         for pattern, reason in SENSITIVE_PATHS:
             if re.search(pattern, resolved):
                 return "deny", reason
         if resolved.endswith(PROTECTED_STATE):
-            return "ask", "feature state must change through ./scripts/gate.sh, never by direct edit"
+            return "ask", "feature state changes through ./scripts/gate.sh, never by direct edit"
     for pattern, reason in ask:
-        if command and re.search(pattern, command):
-            return "ask", reason
+        for candidate in candidates:
+            if candidate and re.search(pattern, candidate):
+                return "ask", reason
     return "allow", ""
 
 
 def main():
     parser = argparse.ArgumentParser(description="Pre-tool policy for the harness")
-    parser.add_argument("--host", choices=["generic", "claude"], default="generic")
     parser.add_argument("--command", default="")
     parser.add_argument("--path", action="append", default=[])
     parser.add_argument("--stdin-json", action="store_true")
+    parser.add_argument("--json", action="store_true", help="also print a machine-readable decision")
     args = parser.parse_args()
 
     command = args.command
@@ -102,8 +108,7 @@ def main():
                 payload = json.loads(raw)
             except json.JSONDecodeError:
                 payload = {}
-            tool = payload.get("tool_name") or payload.get("tool") or ""
-            tool_input = payload.get("tool_input") or {}
+            tool_input = payload.get("tool_input") or payload
             command = command or str(tool_input.get("command", ""))
             for key in ("file_path", "path", "notebook_path"):
                 if tool_input.get(key):
@@ -111,22 +116,8 @@ def main():
 
     verdict, reason = decide(command, paths, load_config())
 
-    if args.host == "claude":
-        if verdict == "allow":
-            return 0
-        decision = "deny" if verdict == "deny" else "ask"
-        print(
-            json.dumps(
-                {
-                    "hookSpecificOutput": {
-                        "hookEventName": "PreToolUse",
-                        "permissionDecision": decision,
-                        "permissionDecisionReason": "harness guard: " + reason,
-                    }
-                }
-            )
-        )
-        return 0
+    if args.json:
+        print(json.dumps({"decision": verdict, "reason": reason}))
 
     if verdict == "deny":
         sys.stderr.write("harness guard denied: " + reason + "\n")

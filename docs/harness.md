@@ -89,21 +89,16 @@ intentions. The maker may run commands; what it may not do is decide that it pas
   they change behavior. Repository overviews mostly cost tokens; when an agent needs a map,
   `.agents/skills/harness-bootstrap` generates one as an opt-in artifact.
 
-## Providers
+## Agent integration
 
-The scaffold is provider-driven. `./scaffold.sh list-providers` prints the supported set;
-`profiles/<id>.json` is the single source of truth for each one.
+The repository follows two public conventions and ships no vendor configuration:
+`AGENTS.md` for instructions and `.agents/skills` (Agent Skills) for procedures. Rules and
+personas are ordinary Markdown next to them; state is JSON and Markdown under `.harness/`.
 
-| Provider | Reads | Notes |
-| --- | --- | --- |
-| `generic` | `AGENTS.md`, `.agents/` | baseline, no host hooks; safe when the agent is unknown |
-| `codex` | `AGENTS.md`, `.agents/skills`, `.codex/agents` | 32 KiB combined chain; project `.codex/` is trust-gated |
-| `agy` | `AGENTS.md`, `.agents/{rules,skills,agents}`, `.agents/hooks.json` | rules need `trigger` frontmatter or they are discarded; 24 KB per rule |
-| `dsh` | `AGENTS.md`, `.agents/skills` | 65,536-byte chain; subagents are plugins |
-
-Changing provider is a supported operation, not a manual cleanup:
-`./scaffold.sh switch --provider codex`. Generated files are recorded in
-`.harness/manifest.json` with a hash, which is what makes switching and upgrading safe.
+Any runtime integrates in four steps: read `AGENTS.md`, register `.agents/skills`, call
+`./scripts/verify.sh` as the sensor and `./scripts/gate.sh` as the completion gate, and optionally
+bind `./scripts/loop.py` for unattended loops. The details, including the limits to respect, are in
+`docs/agent-integration.md`. Nothing in this repository branches on which agent is running.
 
 ## Ablation: how to remove a component
 

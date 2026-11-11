@@ -2,7 +2,7 @@
   "id": "node",
   "display_name": "Node.js / TypeScript",
   "layer_diagram": "types -> config -> repository -> service -> runtime -> ui",
-  "boundary_rows": "| ui to service | no direct storage access | `.harness/arch-rules.json` |\n| service to provider | through an interface, never a concrete SDK | review |",
+  "boundary_rows": "| ui to service | no direct storage access | `.harness/arch-rules.json` |\n| service to adapter | through an interface, never a concrete SDK | review |",
   "commands": {
     "install": {
       "command": "npm ci",

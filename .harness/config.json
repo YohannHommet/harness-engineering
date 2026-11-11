@@ -1,7 +1,7 @@
 {
   "project": "harness-engineering",
   "version": 1,
-  "provider": "all",
+  "standard": "AGENTS.md + .agents (Agent Skills)",
   "profile": "full",
   "profiles": {
     "full": {
@@ -29,6 +29,10 @@
     "budget": ".harness/budget.json",
     "trace": ".harness/trace",
     "audit": ".harness/audit"
+  },
+  "harness": {
+    "required_skills": ["harness-bootstrap", "spec-to-features", "maker", "checker", "session-handoff"],
+    "required_rules": ["00-verification.md", "10-scope.md", "20-context.md", "30-safety.md", "40-sessions.md", "50-repository.md"]
   },
   "guards": {
     "deny": [],

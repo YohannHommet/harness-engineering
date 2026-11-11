@@ -1,6 +1,6 @@
 {
-  "template_version": "2.0.0",
-  "provider": "all",
+  "template_version": "3.0.0",
+  "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
     "stack": "generic"
@@ -8,7 +8,7 @@
   "files": {
     "AGENTS.md": {
       "class": "managed",
-      "sha256": "730bbabf61de6153c73df3ed80627c69ad98263f1a9bb6ba215361e32516a49b",
+      "sha256": "1402657354a42cb40c3d0f8daddc11f84e1273163def11206f9d934481e7fa7f",
       "template": "templates/AGENTS.md.tmpl"
     },
     "docs/harness-briefing.md": {
@@ -18,12 +18,12 @@
     },
     "docs/architecture.md": {
       "class": "seed",
-      "sha256": "d8e36855ef5cedb72bbf42e6b89577ef870f9ea027171ec367e4f7084c41c1b3",
+      "sha256": "9e43925510b560692e112e3f6bfac94f9f3b0765dd685fd4f6873c8100845cc3",
       "template": "templates/architecture.md.tmpl"
     },
     "docs/harness.md": {
       "class": "managed",
-      "sha256": "3006a48f863e09a4a5b0f00372d3365c4c6d84309840b54c0766000971fafbcd",
+      "sha256": "d98e67d5b36916a1041dda6cd00485a7356d2c1590a09363fb1ea5537f5326e6",
       "template": "templates/docs/harness.md"
     },
     "docs/glossary.md": {
@@ -33,7 +33,7 @@
     },
     "docs/runbook.md": {
       "class": "managed",
-      "sha256": "c8d257f1430e25bc6929d2fa960edb7c32b5bf3cfdc00a078b8df4ffb220e542",
+      "sha256": "6600b9262752484781b3364531d1f04a2a6c1ad22852fc2d3cc8b442379a616f",
       "template": "templates/docs/runbook.md"
     },
     "docs/failure-log.md": {
@@ -63,17 +63,17 @@
     },
     ".harness/config.json": {
       "class": "managed",
-      "sha256": "2d4eef4400af40aa827da8c7828c05bd40e69818317c6728dd1cdde10263497a",
+      "sha256": "b88c5d4fa0a879658ab9a7827e4f1ad418f19ed166dfc2787b790f0d1fbaa330",
       "template": "templates/state/config.json.tmpl"
     },
     ".harness/features.json": {
       "class": "seed",
-      "sha256": "5c658959104309b7d23191f560790cfbe4cae74e8dc3414ad938c2935b250a5e",
+      "sha256": "910ae25b0ed990cadd00600b994e6c5a7aaf1fb5ca6a5aea5258b7152b7d2e49",
       "template": "templates/state/features.json.tmpl"
     },
     ".harness/progress.md": {
       "class": "seed",
-      "sha256": "9382d4abd327539c118cb41867f7d275fde52165d26279e384665fc713387b94",
+      "sha256": "dc8758624a6c960b1eeb510e5b2aa6d4a3cc12b29d40f1a1a0698a49991fec00",
       "template": "templates/state/progress.md.tmpl"
     },
     ".harness/handoff.md": {
@@ -83,7 +83,7 @@
     },
     ".harness/decisions.md": {
       "class": "seed",
-      "sha256": "c7a22e9aad2627e43cebeeda438c13a64f793d832bde8058687ebcbde3e62976",
+      "sha256": "37753c1b9e50b569afa48fdf334342233168aa68cebeba892827ae66f1b79024",
       "template": "templates/state/decisions.md"
     },
     ".harness/quality.md": {
@@ -143,12 +143,12 @@
     },
     "README.md": {
       "class": "seed",
-      "sha256": "1bc6a62cdc85c42761fd1615e20e8b0541d50b9f6f7b10e0b557aa965264bd3b",
+      "sha256": "5d8d7d471df0ec5c0622c1b2644191824f06fe93e7f8a6396d5c0edbdca3a50b",
       "template": "templates/README.md.tmpl"
     },
     ".github/workflows/harness.yml": {
       "class": "managed",
-      "sha256": "6f4709d3ff9db7debf59b9a115fadc6b6ad731c8b7fb9c5e206b4ddf1e2176b5",
+      "sha256": "f11faf6eaf0dd9d2e250815b88dc24d05308bfe27a3afcff6aea7c36da175623",
       "template": "templates/ci/harness.yml"
     },
     ".harness/trace/.gitkeep": {
@@ -160,6 +160,26 @@
       "class": "managed",
       "sha256": "e957bff578b1f6105290e8a8faf84dfba451a70fb73fd0139dcaa5575db29b3e",
       "template": "templates/state/audit/.gitkeep"
+    },
+    "CHANGELOG.md": {
+      "class": "seed",
+      "sha256": "00029f6420eeeab49a650637d70861f0c4a26a5aa8405022b0261d86eb7a1e9c",
+      "template": "templates/CHANGELOG.md"
+    },
+    "CONTRIBUTING.md": {
+      "class": "managed",
+      "sha256": "2ec8f871ef4dcccbcbecf122bfd163431b135ba48d3c01181476f98d47570110",
+      "template": "templates/CONTRIBUTING.md"
+    },
+    "docs/agent-integration.md": {
+      "class": "managed",
+      "sha256": "b292043685db45d51b15fc6872d4084cb5e5cc01a9e5ec500edf1e009f0ac553",
+      "template": "templates/docs/agent-integration.md"
+    },
+    "docs/standards.md": {
+      "class": "managed",
+      "sha256": "bbb516abbcfc61dc5cf92edf500ad9f3b32a585eb1fb77c294b00477d2bc7dc7",
+      "template": "templates/docs/standards.md"
     }
   }
 }

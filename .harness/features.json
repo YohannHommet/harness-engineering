@@ -113,6 +113,39 @@
         }
       ],
       "notes": "check-provider.py fails on a competing instruction file, a missing required skill or a nested skill."
+    },
+    {
+      "id": "F-004",
+      "priority": 4,
+      "area": "standards",
+      "title": "Provider-neutral, standards-based scaffold",
+      "user_visible_behavior": "A scaffolded project follows AGENTS.md and .agents conventions, ships no vendor configuration, and verifies clean on first run.",
+      "status": "passing",
+      "depends_on": [
+        "F-001"
+      ],
+      "scope": [
+        "lib/",
+        "templates/",
+        "scripts/check-layout.py",
+        "docs/agent-integration.md",
+        "docs/standards.md"
+      ],
+      "verification": [
+        "./scripts/check-layout.py",
+        "./tests/harness-selftest.sh"
+      ],
+      "evidence": [
+        {
+          "command": "./scripts/check-layout.py && ./tests/harness-selftest.sh",
+          "exit": 0,
+          "timestamp": "2026-11-12T00:45:37",
+          "commit": "e7620bc",
+          "output_digest": "sha256:2ca6ac7d9939f5138f3cef9c6f09bc9f94abe660777bc8e19bb8fd3607d0cecf",
+          "notes": "captured by gate.sh"
+        }
+      ],
+      "notes": "Removed profiles, projections, per-host docs and the provider-aware scraper; added a layout contract and the standards documentation."
     }
   ]
 }

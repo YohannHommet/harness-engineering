@@ -2,9 +2,8 @@
 
 {{one_line_purpose}}
 
-This repository is wired for long-running AI agent work: a small instruction router, a durable
-state directory, an evidence gate and a fast verification sensor. The reasoning is in
-`docs/harness-briefing.md`.
+This repository is wired for long-running AI agent work using two public conventions: **AGENTS.md**
+for instructions and **`.agents/skills`** for procedures. It ships no vendor-specific configuration.
 
 ## Start here
 
@@ -21,17 +20,18 @@ state directory, an evidence gate and a fast verification sensor. The reasoning 
 | `AGENTS.md` | the instruction router every agent session loads |
 | `.agents/rules/` | scoped rules, read when the task enters that domain |
 | `.agents/skills/` | procedures: bootstrap, spec-to-features, maker, checker, handoff |
-| `.agents/agents/` | subagent personas (maker, checker) |
+| `.agents/agents/` | persona contracts for runtimes that isolate subagents |
 | `.harness/` | feature state, progress, budget, decisions, traces |
-| `docs/` | architecture, host contract, runbook, glossary, plans |
+| `docs/` | architecture, standards, agent integration, runbook, glossary, plans |
 | `scripts/` | verification sensor, gate, audit, context sensor, guard |
 
 ## Working rules
 
-One feature at a time, declared verification before it can be called done, and a handoff when a
-session ends mid-feature. `AGENTS.md` is the contract; `docs/harness-briefing.md` explains why it
-exists.
+One feature at a time, a declared verification before anything can be called done, and a handoff
+when a session ends mid-feature. `AGENTS.md` is the contract; `docs/harness-briefing.md` explains
+why it exists and `docs/standards.md` lists the conventions it follows.
 
-## Host
+## Any agent
 
-{{host_pointer}}
+Any agent that reads `AGENTS.md` can work here, and any runtime that reads `.agents/skills` finds
+the procedures. See `docs/agent-integration.md` for the four integration shapes and the limits.

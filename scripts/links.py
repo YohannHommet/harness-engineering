@@ -8,11 +8,8 @@ import os
 import re
 import sys
 
-HOST_NAMES = {
-    "AGENTS.md", "CLAUDE.md", "GEMINI.md",
-    "AGENTS.local.md", "CLAUDE.local.md",
-    "SKILL.md", "settings.json", "plugin.json", "hooks.json", "config.toml",
-}
+# Names that are convention vocabulary rather than repository paths.
+CONVENTION_NAMES = {"AGENTS.md", "SKILL.md"}
 
 missing = set()
 
@@ -53,14 +50,14 @@ for path in sys.argv[1:]:
         clean = clean.split("#")[0]
         if not clean:
             continue
-        if os.path.basename(clean) in HOST_NAMES:
+        if os.path.basename(clean) in CONVENTION_NAMES:
             continue
         if not resolvable(clean):
             missing.add(clean)
     for target in re.findall(r"`([A-Za-z0-9_./-]+\.(?:md|json|sh|py|ya?ml|toml))`", text):
         if target.startswith(("http", "~")):
             continue
-        if os.path.basename(target) in HOST_NAMES:
+        if os.path.basename(target) in CONVENTION_NAMES:
             continue
         if not resolvable(target):
             missing.add(target)

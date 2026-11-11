@@ -48,10 +48,10 @@ A feature is done when its declared command exited 0 and the gate recorded the e
 
 ## Context discipline
 
-Context is a cost and quality budget, not a correctness limit; anything that must hold belongs in
-a gate or hook, not in prose. Read before editing, by line range over ~150 lines. Delegate broad
-exploration (>5 files) to a subagent and keep only `file:line` answers. Distil output to the lines
-that decide the next action, never more than 30.
+Context is a cost and quality budget, not a correctness limit; anything that must hold belongs in a
+gate or hook, not in prose. Read before editing, by line range over ~150 lines; delegate broad
+exploration (>5 files) to a subagent and keep only `file:line` answers; distil output to the lines
+that decide the next action.
 
 ## Forbidden
 
@@ -64,9 +64,10 @@ that decide the next action, never more than 30.
 - Claiming success without an observed, recorded result.
 - Ending a session with an `in_progress` feature and no handoff.
 
-## Host
+## Agent integration
 
-Read docs/hosts/ for the agent contract of the host you are running on.
+Any agent that reads `AGENTS.md` can work here; any runtime that reads `.agents/skills` finds the
+procedures. Read `docs/agent-integration.md` for the contract and `docs/standards.md` for the rules.
 
 ## Routing
 
@@ -79,5 +80,5 @@ Read docs/hosts/ for the agent contract of the host you are running on.
 1. Update `.harness/progress.md`; move features through the gate, never by hand.
 2. Write `.harness/handoff.md` if the feature is not passing.
 3. Run `./scripts/closeout.sh` and clear every hard problem.
-4. Commit safe work with a message that explains why.
+4. Commit with a Conventional Commit message that explains why.
 5. Leave a restart path that needs no conversation.

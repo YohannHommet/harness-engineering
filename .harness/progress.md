@@ -9,43 +9,44 @@ was verified when, and what was merely claimed.
 - Repository root: harness-engineering (this repository)
 - Standard startup path: `./init.sh`
 - Standard verification path: `./scripts/verify.sh`
-- Highest-priority unfinished feature: none (3/3 passing)
-- Total features passing / total: 3 / 3
+- Highest-priority unfinished feature: none
+- Total features passing / total: 4 / 4
 - Current blocker: none
-- Last green verification: `./scripts/verify.sh` plus `./tests/harness-selftest.sh` (28/28)
+- Last green verification: `./scripts/verify.sh` and `./tests/harness-selftest.sh` (27/27)
 
 ## Session Log
 
 ### Session 001
 
 - Date: 2026-11-10
-- Goal: scaffold the harness template and prove the gates can fail.
-- Completed: entry file, six rules, five skills, state directory, gate/audit/sense/status/verify/
-  closeout scripts, guard, loop controller, adapter sync for four hosts, docs, eval grader,
-  self-test suite, CI workflow.
-- Verification run: `./scripts/verify.sh` and `./tests/harness-selftest.sh` (16/16 checks).
-- Evidence captured: F-001 passing via `./scripts/gate.sh pass` (commit 14332f1).
-- Commits: initial scaffold, then F-001 evidence.
-- Known risk or unresolved issue: the smoke test is a placeholder; host adapters were generated
-  rather than provider-specific.
-- Next best step: make installation provider-specific.
+- Goal: scaffold the harness and prove the gates can fail.
+- Verification run: `./scripts/verify.sh` and `./tests/harness-selftest.sh` (16/16).
+- Evidence captured: F-001 passing via the gate.
 
 ### Session 002
 
 - Date: 2026-11-12
-- Goal: replace the single-install model with a provider-driven scaffolder and a single
-  instruction body.
-- Completed: provider profiles as data (`profiles/*.json`), renderer with hard failure on unknown
-  placeholders, `scaffold.sh` with init/switch/upgrade/check/status/self/list-providers, manifest
-  with file classes and hashes, per-provider contracts (`docs/hosts/*.md`), ready-to-fill
-  `AGENTS.md` and `architecture.md` templates, stack presets, maker/checker personas, provider
-  contract checker, derived-project CI, provider matrix and switch tests. Removed the Claude Code
-  adapter, `CLAUDE.md`, `.claude/` and the generated-adapter model.
-- Verification run: `./tests/harness-selftest.sh` (28/28), `./scripts/verify.sh`,
-  `./scaffold.sh self --check`, `./scripts/check-provider.py`.
-- Evidence captured: F-002 and F-003 passing via the gate at commit 7b153f8.
-- Commits: "harness: provider-driven scaffolding with a single AGENTS.md body".
-- Known risk or unresolved issue: Codex hook generation is documented rather than emitted because
-  the project format is not stable enough; `install.sh` is a shim.
-- Next best step: dogfood a real project with `--provider agy` and record friction in
+- Goal: make installation provider-specific.
+- Completed: provider profiles, manifest, scaffolder commands, per-host docs, provider contract
+  checker, provider matrix tests.
+- Verification run: `./tests/harness-selftest.sh` (28/28).
+- Evidence captured: F-002 and F-003 passing via the gate.
+
+### Session 003
+
+- Date: 2026-11-12
+- Goal: remove provider-specific configuration and make the repository standards-based and
+  agent-agnostic.
+- Completed: deleted `profiles/`, `templates/projections/`, `docs/hosts/`,
+  `scripts/check-provider.py` and `scripts/check-rules.py`; the scaffolder is now
+  `init --target --name --stack` with no provider flag; added `scripts/check-layout.py`,
+  `docs/agent-integration.md`, `docs/standards.md`, `CHANGELOG.md` and `CONTRIBUTING.md`;
+  guard, links and stacks made host-neutral; the fresh-start README and architecture were rewritten.
+- Verification run: `./tests/harness-selftest.sh` (27/27), `./scripts/verify.sh`,
+  `./scripts/check-layout.py`, `./scaffold.sh self --check`.
+- Evidence captured: F-004 passing via the gate.
+- Commits: "harness!: remove provider-specific configuration, adopt AGENTS.md + .agents standards".
+- Known risk or unresolved issue: the conventions are young; `templates/` is the single place to
+  adapt when they change. A runtime that wants hooks must wire them to the same scripts locally.
+- Next best step: scaffold a real project with `--stack` and record integration friction in
   `docs/failure-log.md`.
