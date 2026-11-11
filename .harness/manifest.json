@@ -8,7 +8,7 @@
   "files": {
     "AGENTS.md": {
       "class": "managed",
-      "sha256": "1402657354a42cb40c3d0f8daddc11f84e1273163def11206f9d934481e7fa7f",
+      "sha256": "45fcabadc5cd6696df0e35e8b898cbef4cc9f4762ba0a2e9ae6dcd30b693b710",
       "template": "templates/AGENTS.md.tmpl"
     },
     "docs/harness-briefing.md": {
@@ -58,7 +58,7 @@
     },
     ".harness/budget.json": {
       "class": "managed",
-      "sha256": "af7b84bd023efd1c02068ea9da7016c107e6be1e3ce75adb9f3672b2d8728f11",
+      "sha256": "8580fcebead6fea7b5c1a405e0603e557fd6731600338983989c007bab98140c",
       "template": "templates/state/budget.json"
     },
     ".harness/config.json": {
@@ -68,12 +68,12 @@
     },
     ".harness/features.json": {
       "class": "seed",
-      "sha256": "910ae25b0ed990cadd00600b994e6c5a7aaf1fb5ca6a5aea5258b7152b7d2e49",
+      "sha256": "4736453305c5c41bbadcfb821a66e5eb627c547d4f943396b7edcddc927cb15b",
       "template": "templates/state/features.json.tmpl"
     },
     ".harness/progress.md": {
       "class": "seed",
-      "sha256": "dc8758624a6c960b1eeb510e5b2aa6d4a3cc12b29d40f1a1a0698a49991fec00",
+      "sha256": "a4dfc2fd9139e37945d6815db327808a87449a8724aea05ce642d79f52ef6176",
       "template": "templates/state/progress.md.tmpl"
     },
     ".harness/handoff.md": {
@@ -83,7 +83,7 @@
     },
     ".harness/decisions.md": {
       "class": "seed",
-      "sha256": "37753c1b9e50b569afa48fdf334342233168aa68cebeba892827ae66f1b79024",
+      "sha256": "9a1bf71e0deb5d81ab2341d9dd881322a50b49d0ea77a2538485915be295fb95",
       "template": "templates/state/decisions.md"
     },
     ".harness/quality.md": {

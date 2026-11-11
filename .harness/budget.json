@@ -37,7 +37,7 @@
       "doc_file_max_lines": 150,
       "instructions_max_entry": 80,
       "instructions_max_total": 180,
-      "entry_file_max_lines": 60,
+      "entry_file_max_lines": 64,
       "pruning": {
         "keepLastAssistantTurns": 3,
         "softTrim": {
