@@ -126,6 +126,12 @@ if [ ! -e "$OUT/CLAUDE.md" ] && [ ! -e "$OUT/.claude" ] && [ ! -e "$OUT/.codex" 
 else
   bad "scaffold emitted host-specific files"
 fi
+( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/resume.sh --quiet >/dev/null 2>&1 )
+if grep -q "F-001" "$OUT/.harness/resume-prompt.md" 2>/dev/null && grep -q "governed\|verification\|F-001" "$OUT/.harness/resume-prompt.md"; then
+  ok "scaffolded project gets a resume prompt naming its first feature"
+else
+  bad "scaffolded resume prompt does not name the bootstrap feature"
+fi
 if [ -f "$OUT/docs/agent-integration.md" ] && [ -f "$OUT/docs/standards.md" ] && [ -f "$OUT/CHANGELOG.md" ]; then
   ok "scaffold ships the standards and integration docs"
 else
@@ -176,6 +182,47 @@ else
   bad "self overwrote a locally edited managed file"
 fi
 rm -rf "$DIR"
+
+echo "== context policy =="
+DIR="$(fresh_copy)"
+expect "usage below the warning passes" pass "$DIR" ./scripts/sense.sh --used 100000 --window 1000000
+expect "usage past the alert fails" fail "$DIR" ./scripts/sense.sh --used 600000 --window 1000000
+expect "the resume prompt generator runs" pass "$DIR" ./scripts/resume.sh --quiet
+if [ -f "$DIR/.harness/resume-prompt.md" ] && grep -q "## Load first" "$DIR/.harness/resume-prompt.md" \
+   && grep -q "## Current state" "$DIR/.harness/resume-prompt.md" \
+   && grep -q "Verification:" "$DIR/.harness/resume-prompt.md"; then
+  ok "the resume prompt carries the load order, state and verification"
+else
+  bad "the resume prompt is incomplete"
+fi
+expect "the resume prompt validates" pass "$DIR" ./scripts/resume.sh --check
+python3 - "$DIR" <<'PY'
+import json, sys
+budget = json.load(open(sys.argv[1] + "/.harness/budget.json"))
+context = budget["limits"]["context"]
+assert "compact_at_percent" not in context, "absolute compaction trigger still present"
+assert "working_memory_target_tokens" not in context, "absolute token target still present"
+PY
+if [ $? -eq 0 ]; then ok "no absolute context target or compaction trigger in the budget"; else bad "budget still hardcodes absolute context limits"; fi
+rm -rf "$DIR"
+
+echo "== context strategy =="
+OUT="$(mktemp -d)"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name strategy-proj --context-strategy compact >/dev/null 2>&1 )
+if python3 -c "import json,sys; assert json.load(open(sys.argv[1]))['context']['strategy'] == 'compact'" "$OUT/.harness/config.json"; then
+  ok "scaffold records the chosen context strategy"
+else
+  bad "scaffold ignored --context-strategy"
+fi
+rm -rf "$OUT"
+OUT="$(mktemp -d)"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name default-proj >/dev/null 2>&1 )
+if python3 -c "import json,sys; assert json.load(open(sys.argv[1]))['context']['strategy'] == 'reset'" "$OUT/.harness/config.json"; then
+  ok "reset is the default context strategy"
+else
+  bad "reset is not the default strategy"
+fi
+rm -rf "$OUT"
 
 echo "== guard =="
 DIR="$(fresh_copy)"

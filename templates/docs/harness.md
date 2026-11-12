@@ -74,6 +74,14 @@ The maker and checker are separate roles with separate contracts
 must not see the maker's reasoning: a model reviewing its own transcript grades its own
 intentions. The maker may run commands; what it may not do is decide that it passed.
 
+## Session boundaries
+
+A long session degrades before the window is full. The policy is percentage-based, not absolute:
+40% is the warning, 55% the alert. At the alert, `./scripts/resume.sh` writes a resume prompt
+(feature, verification command, scope lock, last session, last handoff) and the conversation is
+reset. The strategy is configurable per project (`context.strategy`: `reset` or `compact`);
+resetting is the default because it keeps the window clean and the state authoritative.
+
 ## Artificial constraints worth knowing
 
 - **JSON for machine-mutated state, Markdown for narrative.** A model is far less likely to
@@ -116,7 +124,7 @@ subsystem before deciding what to strengthen.
 ## Attribution and priors
 
 Design decisions above are grounded in published engineering reports and in the two course
-repositories this template was distilled from. Where a number is a house heuristic rather than
-a published measurement, this template says so: the 10-15% context danger zone and the 75-80%
-compaction trigger are practitioner heuristics, not vendor-published thresholds. Treat them as
-starting points to measure, not as facts.
+repositories this template was distilled from. Where a number is a house heuristic rather than a
+published measurement, this template says so. The session thresholds (warn 40%, alert 55% of the
+model's window) are a working policy, not a vendor recommendation: adjust them in
+`.harness/config.json` after observing your own sessions, and record why in `.harness/decisions.md`.

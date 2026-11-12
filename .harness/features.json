@@ -2,7 +2,7 @@
   "$schema": "./features.schema.json",
   "project": "harness-engineering",
   "version": 1,
-  "last_updated": "2026-11-12",
+  "last_updated": "2026-11-13",
   "rules": {
     "single_active_feature": true,
     "passing_requires_evidence": true,
@@ -146,6 +146,41 @@
         }
       ],
       "notes": "Removed profiles, projections, per-host docs and the provider-aware scraper; added a layout contract and the standards documentation."
+    },
+    {
+      "id": "F-005",
+      "priority": 5,
+      "area": "context",
+      "title": "Percentage context thresholds with a reset-first resume prompt",
+      "user_visible_behavior": "A session warns at 40% and alerts at 55% of the window; the alert produces a paste-ready prompt that restarts work in a fresh conversation with the state and scope lock attached.",
+      "status": "passing",
+      "depends_on": [
+        "F-004"
+      ],
+      "scope": [
+        "scripts/sense.sh",
+        "scripts/resume.py",
+        "scripts/resume.sh",
+        "scripts/status.sh",
+        "scripts/closeout.sh",
+        ".harness/config.json",
+        "templates/"
+      ],
+      "verification": [
+        "./scripts/resume.sh --check",
+        "./scripts/sense.sh --used 100000 --window 1000000"
+      ],
+      "evidence": [
+        {
+          "command": "./scripts/resume.sh --check && ./scripts/sense.sh --used 100000 --window 1000000 >/dev/null",
+          "exit": 0,
+          "timestamp": "2026-11-13T00:20:37",
+          "commit": "c5febf6",
+          "output_digest": "sha256:5cc7d2d4d18f514847b448a201a4eacbf9885c65cf4aca9843d2ec191eb0d7b4",
+          "notes": "captured by gate.sh"
+        }
+      ],
+      "notes": "The strategy is a project preference (reset default, compact available); thresholds are configurable in .harness/config.json."
     }
   ]
 }

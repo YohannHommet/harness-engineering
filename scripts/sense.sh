@@ -14,17 +14,55 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENTRY_MAX="$(budget limits.context.entry_file_max_bytes)"
 RULE_MAX="$(budget limits.context.rule_file_max_bytes)"
 DOC_MAX="$(budget limits.context.doc_file_max_lines)"
-TARGET_TOKENS="$(budget limits.context.working_memory_target_tokens)"
+
 ENTRY_MAX="${ENTRY_MAX:-6144}"
 RULE_MAX="${RULE_MAX:-10240}"
 DOC_MAX="${DOC_MAX:-150}"
-TARGET_TOKENS="${TARGET_TOKENS:-40000}"
+
 
 HARD_CAP=24000
 EXIT=0
+USED_TOKENS=""
+WINDOW_OVERRIDE=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --used) USED_TOKENS="${2:-}"; shift 2 ;;
+    --window) WINDOW_OVERRIDE="${2:-}"; shift 2 ;;
+    *) shift ;;
+  esac
+done
 
-hdr "Context budget"
-printf 'target working memory: %s tokens (~%s bytes of always-loaded text)\n' "$TARGET_TOKENS" "$((TARGET_TOKENS * 4))"
+STRATEGY="$(jget "$CONFIG" context.strategy)"
+WINDOW="$(jget "$CONFIG" context.window_tokens)"
+WARN_PCT="$(jget "$CONFIG" context.warning_at_percent)"
+ALERT_PCT="$(jget "$CONFIG" context.alert_at_percent)"
+STRATEGY="${STRATEGY:-reset}"
+WINDOW="${WINDOW:-1000000}"
+WARN_PCT="${WARN_PCT:-40}"
+ALERT_PCT="${ALERT_PCT:-55}"
+
+hdr "Session context policy"
+printf 'strategy: %s | window: %s tokens | warn at %s%% | alert at %s%%\n' \
+  "$STRATEGY" "$WINDOW" "$WARN_PCT" "$ALERT_PCT"
+if [ "$STRATEGY" = "reset" ]; then
+  info "on alert: ./scripts/resume.sh, reset the conversation, paste the prompt"
+fi
+
+if [ -n "${USED_TOKENS:-}" ]; then
+  WINDOW="${WINDOW_OVERRIDE:-$WINDOW}"
+  PCT=$((USED_TOKENS * 100 / WINDOW))
+  printf 'used: %s / %s tokens (%s%%)\n' "$USED_TOKENS" "$WINDOW" "$PCT"
+  if [ "$PCT" -ge "$ALERT_PCT" ]; then
+    bad "context alert: run ./scripts/resume.sh, reset, paste the prompt"
+    EXIT=1
+  elif [ "$PCT" -ge "$WARN_PCT" ]; then
+    warn "context warning: finish the thought, update state, prepare the reset"
+  else
+    ok "context within the working range"
+  fi
+fi
+
+hdr "Always-loaded budget"
 
 if [ -f AGENTS.md ]; then
   BYTES="$(file_bytes AGENTS.md)"

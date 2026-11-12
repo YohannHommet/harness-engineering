@@ -31,6 +31,15 @@ faster and more honest.
 Bloat is the failure mode: instructions that do not change behaviour cost attention on every turn.
 That is why the entry file is a router with pointers, not an encyclopedia.
 
+## Context policy
+
+Two thresholds, as a share of the model's window: warn at **40%**, alert at **55%**. At the alert
+you reset the conversation and paste the prompt produced by `./scripts/resume.sh`, which carries
+the active feature, its verification command, the scope lock, the last session and the last
+handoff. Resetting is preferred over compacting because a summary preserves the "what" and loses
+the "why". The strategy is a project preference: `context.strategy` in `.harness/config.json` is
+`reset` or `compact`.
+
 ## Three cadences
 
 1. **Sensor** - `./scripts/verify.sh` after each meaningful change. Fast, quiet when green.

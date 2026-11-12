@@ -10,9 +10,9 @@ was verified when, and what was merely claimed.
 - Standard startup path: `./init.sh`
 - Standard verification path: `./scripts/verify.sh`
 - Highest-priority unfinished feature: none
-- Total features passing / total: 4 / 4
+- Total features passing / total: 4 / 5
 - Current blocker: none
-- Last green verification: `./scripts/verify.sh` and `./tests/harness-selftest.sh` (27/27)
+- Last green verification: `./scripts/verify.sh`, `./tests/harness-selftest.sh` (36/36), `./scripts/resume.sh --check`
 
 ## Session Log
 
@@ -50,3 +50,17 @@ was verified when, and what was merely claimed.
   adapt when they change. A runtime that wants hooks must wire them to the same scripts locally.
 - Next best step: scaffold a real project with `--stack` and record integration friction in
   `docs/failure-log.md`.
+### Session 004
+
+- Date: 2026-11-13
+- Goal: replace the absolute context target and the 75% compaction default with a policy that fits
+  million-token windows, and make reset the preferred strategy.
+- Completed: percentage thresholds (warn 40%, alert 55%); `context.strategy` per project
+  (`reset` default, `compact` available) with `scaffold.sh init --context-strategy`;
+  `scripts/resume.sh` generating `.harness/resume-prompt.md`; `sense.sh --used/--window`
+  evaluation; status and closeout wired to the policy; rule, entry file, briefing, manual, runbook,
+  readmes and changelogs updated.
+- Verification run: `./tests/harness-selftest.sh` (36/36), `./scripts/verify.sh`,
+  `./scripts/sense.sh --used 600000 --window 1000000` (exit 1 as expected).
+- Evidence captured: F-005 passing via the gate.
+- Commits: "feat(context)!: percentage thresholds and reset-first resume prompt".

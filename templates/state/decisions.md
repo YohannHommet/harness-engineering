@@ -49,3 +49,15 @@ does not see them will spend an hour re-deciding.
   10/10 either way at roughly seven times the cost.
 - **Rejected alternative:** one fixed cadence, wrong for half the projects either way.
 - **Constraint created:** the independent gate is mandatory at every profile.
+## D-006: Context policy is percentage-based, and reset is the default
+
+- **Decision:** warn at 40% of the model window, alert at 55%; at the alert, generate a resume
+  prompt and reset the conversation. The strategy is per project (`context.strategy`: `reset` or
+  `compact`) and defaults to `reset`.
+- **Why:** absolute token targets age badly when windows grow, and compaction keeps the "what" while
+  losing the "why". A fresh conversation plus a precise briefing beats a summary, and the briefing
+  is reproducible because it is generated from state.
+- **Rejected alternative:** a fixed 40k working-memory target with compaction at 75%. It assumes a
+  window size the project does not control and forces one habit on every team.
+- **Constraint created:** `scripts/sense.sh` evaluates usage against the configured thresholds;
+  `closeout.sh` regenerates the resume prompt so the next session never starts from memory.

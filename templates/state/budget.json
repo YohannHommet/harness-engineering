@@ -30,8 +30,6 @@
     "max_spend_usd": 0,
     "max_attempts_same_approach": 2,
     "context": {
-      "working_memory_target_tokens": 40000,
-      "compact_at_percent": 75,
       "entry_file_max_bytes": 6144,
       "rule_file_max_bytes": 10240,
       "doc_file_max_lines": 150,
@@ -49,12 +47,6 @@
           "thresholdChars": 50000
         },
         "note": "Defaults reported by Inngest's harness write-up; adjust to your model and measure."
-      },
-      "strategy": "compact",
-      "strategy_options": {
-        "compact": "summarize and continue in the same session; cheaper when the model handles long contexts well",
-        "reset": "document state in .harness/, start a fresh session, reload from artifacts; safer for small-context models",
-        "note": "Vendor guidance changed across model generations; pick per project and record the choice in .harness/decisions.md."
       }
     }
   },

@@ -67,6 +67,15 @@ if [ -f .harness/clean-state-checklist.md ]; then
   ok "clean-state checklist available for the human review"
 fi
 
+STRATEGY="$(jget "$CONFIG" context.strategy)"
+if [ -n "$ACTIVE" ] && [ "$STRATEGY" = "reset" ] && [ -x scripts/resume.sh ]; then
+  if ./scripts/resume.sh --quiet >/dev/null 2>&1; then
+    ok "resume prompt regenerated: .harness/resume-prompt.md"
+  else
+    warn "could not regenerate the resume prompt"
+  fi
+fi
+
 hdr "Result"
 COUNTER="$HARNESS_ROOT/.harness/trace/.stop-blocks"
 if [ "$PROBLEMS" -gt 0 ]; then

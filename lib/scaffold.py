@@ -32,7 +32,7 @@ import render as render_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "templates")
-TEMPLATE_VERSION = "3.0.1"
+TEMPLATE_VERSION = "3.1.0"
 STANDARD = "AGENTS.md + .agents (Agent Skills)"
 
 
@@ -122,9 +122,10 @@ def load_stack(stack_id, target):
     return data, commands
 
 
-def answers_for(stack, commands, project_name):
+def answers_for(stack, commands, project_name, context_strategy="reset"):
     return {
         "project": project_name,
+        "context_strategy": context_strategy,
         "today": datetime.date.today().isoformat(),
         "one_line_purpose": stack.get("purpose") or (project_name + " is a harnessed repository."),
         "stack_summary": stack["display_name"],
@@ -288,11 +289,11 @@ def materialise(plan, target, values, force=False):
     return written, conflicts
 
 
-def scaffold(target, name=None, stack_id=None, force=False):
+def scaffold(target, name=None, stack_id=None, force=False, context_strategy="reset"):
     stack_id = stack_id or detect_stack(target)
     stack, commands = load_stack(stack_id, target)
     name = name or os.path.basename(os.path.abspath(target))
-    answers = answers_for(stack, commands, name)
+    answers = answers_for(stack, commands, name, context_strategy)
     plan = build_plan(answers)
     for entry in plan:
         if entry["target"] == ".harness/config.json":
@@ -302,6 +303,7 @@ def scaffold(target, name=None, stack_id=None, force=False):
             config["project"] = name
             config["commands"].update(commands)
             config["commands"]["verify"] = "./scripts/verify.sh"
+            config.setdefault("context", {})["strategy"] = context_strategy
             entry["override_text"] = json.dumps(config, indent=2) + "\n"
     return answers, plan
 
@@ -311,9 +313,10 @@ def cmd_init(args):
     if os.path.exists(os.path.join(target, "AGENTS.md")) and not args.force:
         sys.exit("refusing to overwrite " + os.path.join(target, "AGENTS.md") + "; use --force")
     os.makedirs(target, exist_ok=True)
-    answers, plan = scaffold(target, args.name, args.stack, args.force)
+    answers, plan = scaffold(target, args.name, args.stack, args.force, args.context_strategy)
     written, conflicts = materialise(plan, target, answers, force=args.force)
     print("scaffolded " + str(len(written)) + " files into " + target)
+    print("context strategy: " + args.context_strategy + " (change it in .harness/config.json)")
     if conflicts:
         print("kept existing files: " + ", ".join(conflicts))
     return 0
@@ -324,7 +327,9 @@ def cmd_self(args):
     state = read_json(os.path.join(repo, ".harness", "manifest.json"), {}) or {}
     stack_id = args.stack or state.get("answers", {}).get("stack") or detect_stack(repo)
     stack, commands = load_stack(stack_id, repo)
-    answers = answers_for(stack, commands, "harness-engineering")
+    current = read_json(os.path.join(repo, ".harness", "config.json"), {}) or {}
+    strategy = (current.get("context", {}) or {}).get("strategy", "reset")
+    answers = answers_for(stack, commands, "harness-engineering", strategy)
     plan = [entry for entry in build_plan(answers) if entry.get("template")]
     if args.check:
         manifest = read_json(os.path.join(repo, ".harness", "manifest.json"), {}) or {}
@@ -406,8 +411,11 @@ def cmd_upgrade(args):
     manifest = read_json(os.path.join(target, ".harness", "manifest.json"), None)
     if manifest is None:
         sys.exit("no manifest; run scaffold.sh init first")
+    previous = read_json(os.path.join(target, ".harness", "config.json"), {}) or {}
+    strategy = (previous.get("context", {}) or {}).get("strategy", "reset")
     answers, plan = scaffold(target, manifest.get("answers", {}).get("project"),
-                             manifest.get("answers", {}).get("stack"), force=args.force)
+                             manifest.get("answers", {}).get("stack"), force=args.force,
+                             context_strategy=strategy)
     written, conflicts = materialise(plan, target, answers, force=args.force)
     print("upgraded " + str(len(written)) + " files to template " + TEMPLATE_VERSION)
     if conflicts:
@@ -429,6 +437,8 @@ def main():
     init.add_argument("--target", default=".")
     init.add_argument("--name")
     init.add_argument("--stack")
+    init.add_argument("--context-strategy", choices=["reset", "compact"], default="reset",
+                      help="reset (default): end the session on the alert threshold and resume from a generated prompt; compact: summarize and continue")
     init.add_argument("--force", action="store_true")
     init.set_defaults(func=cmd_init)
 

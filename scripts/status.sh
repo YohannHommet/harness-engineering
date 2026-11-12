@@ -32,6 +32,15 @@ if [ -f .harness/progress.md ]; then
   fi
 fi
 
+hdr "Context"
+printf 'strategy : %s (warn %s%%, alert %s%%)\n' \
+  "$(jget "$CONFIG" context.strategy)" "$(jget "$CONFIG" context.warning_at_percent)" "$(jget "$CONFIG" context.alert_at_percent)"
+if [ -f .harness/resume-prompt.md ]; then
+  info "resume prompt ready: .harness/resume-prompt.md"
+else
+  info "no resume prompt yet: ./scripts/resume.sh generates one"
+fi
+
 hdr "Blockers and sentinel"
 if [ -f .harness/STOP ]; then
   bad "sentinel .harness/STOP is present: halt and escalate to the human"
@@ -49,3 +58,4 @@ printf '1. Read AGENTS.md if you have not loaded it yet.\n'
 printf '2. Run ./scripts/status.sh (this screen) and ./scripts/gate.sh check.\n'
 printf '3. Run ./init.sh, then ./scripts/verify.sh to confirm the baseline is green.\n'
 printf '4. Take the next ready feature above, or resume the active one.\n'
+printf '5. Near the context alert? ./scripts/resume.sh, then reset and paste.\n'

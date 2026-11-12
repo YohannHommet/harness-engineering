@@ -96,3 +96,17 @@ does not see them will spend an hour re-deciding.
   which published standard applies where; `docs/agent-integration.md` is the single place that
   explains how any runtime binds to the repository.
 
+## D-011: Session context policy is percentage-based with reset first
+
+- **Date:** 2026-11-13
+- **Decision:** remove the absolute 40k target and the 75% compaction default. Warn at 40% of the
+  model window, alert at 55%. At the alert, `./scripts/resume.sh` generates a resume prompt
+  (active feature, verification, scope lock, last session, last handoff) and the conversation is
+  reset. The strategy is a project preference (`context.strategy`) with `reset` as the default.
+- **Why:** frontier windows are 1M tokens and still growing, so a fixed token target is either
+  wrong or immediately stale; and teams differ in whether they prefer to reset or to compact.
+  Reset is the safer default because the briefing is generated from authoritative state.
+- **Rejected alternative:** keep `compact_at_percent: 75` as a global default. It encodes one
+  habit and one window size into a template meant for many projects.
+- **Constraint created:** `sense.sh --used/--window` evaluates the thresholds; `closeout.sh`
+  regenerates the prompt; `scaffold.sh init --context-strategy reset|compact` records the choice.

@@ -11,6 +11,7 @@ for instructions and **`.agents/skills`** for procedures. It ships no vendor-spe
 ./init.sh                 # install, verify, print the start command
 ./scripts/status.sh       # one screen of state
 ./scripts/gate.sh next    # the next feature to work on
+./scripts/resume.sh       # prompt to continue in a fresh conversation
 ```
 
 ## Where things live
@@ -28,7 +29,8 @@ for instructions and **`.agents/skills`** for procedures. It ships no vendor-spe
 ## Working rules
 
 One feature at a time, a declared verification before anything can be called done, and a handoff
-when a session ends mid-feature. `AGENTS.md` is the contract; `docs/harness-briefing.md` explains
+when a session ends mid-feature. At 40% of the context window you get a warning; at 55% you run
+`./scripts/resume.sh` and continue in a fresh conversation with a generated briefing. `AGENTS.md` is the contract; `docs/harness-briefing.md` explains
 why it exists and `docs/standards.md` lists the conventions it follows.
 
 ## Any agent

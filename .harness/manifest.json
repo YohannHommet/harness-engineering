@@ -1,5 +1,5 @@
 {
-  "template_version": "3.0.1",
+  "template_version": "3.1.0",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -8,12 +8,12 @@
   "files": {
     "AGENTS.md": {
       "class": "managed",
-      "sha256": "45fcabadc5cd6696df0e35e8b898cbef4cc9f4762ba0a2e9ae6dcd30b693b710",
+      "sha256": "89b5280fb05648d879b95cdce8eebc9f7c321ce1fde391318c22e765109393cf",
       "template": "templates/AGENTS.md.tmpl"
     },
     "docs/harness-briefing.md": {
       "class": "managed",
-      "sha256": "c3bfa1082c82073508583bbfb7ee850e465e1f0afa68f9736ffcc36463b3da0b",
+      "sha256": "2c91b3ca495878f86491eb03c7bb77cb5e35330ff06e72238b9332292be827d9",
       "template": "templates/harness-briefing.md"
     },
     "docs/architecture.md": {
@@ -23,7 +23,7 @@
     },
     "docs/harness.md": {
       "class": "managed",
-      "sha256": "d98e67d5b36916a1041dda6cd00485a7356d2c1590a09363fb1ea5537f5326e6",
+      "sha256": "7351966abbe60f4f2102817e698c68724dab54b0cab504cc5f409e639fbc0504",
       "template": "templates/docs/harness.md"
     },
     "docs/glossary.md": {
@@ -33,7 +33,7 @@
     },
     "docs/runbook.md": {
       "class": "managed",
-      "sha256": "6600b9262752484781b3364531d1f04a2a6c1ad22852fc2d3cc8b442379a616f",
+      "sha256": "b03cf34a7173897bae8422f97bdc10d9376a254025ae8ebeb3e0aaf58b154302",
       "template": "templates/docs/runbook.md"
     },
     "docs/failure-log.md": {
@@ -58,22 +58,22 @@
     },
     ".harness/budget.json": {
       "class": "managed",
-      "sha256": "8580fcebead6fea7b5c1a405e0603e557fd6731600338983989c007bab98140c",
+      "sha256": "e11fb1f3dd18fe18f0e5d63aaec41d511ef3902d0dc7aa3590b5869966aee383",
       "template": "templates/state/budget.json"
     },
     ".harness/config.json": {
       "class": "managed",
-      "sha256": "f567cc8b8a7778d59c824a2f67e00a0d60e3e0e271fd6695785a6f26f71a29b8",
+      "sha256": "4aa79e336b8250085ee5f3bb3daf77ca89d1aecdf837235686d1a82c6dc95ebb",
       "template": "templates/state/config.json.tmpl"
     },
     ".harness/features.json": {
       "class": "seed",
-      "sha256": "4736453305c5c41bbadcfb821a66e5eb627c547d4f943396b7edcddc927cb15b",
+      "sha256": "aff8332c38d82be8d35340f6959040bbdd8f6d921db454c9274240b30e5110c9",
       "template": "templates/state/features.json.tmpl"
     },
     ".harness/progress.md": {
       "class": "seed",
-      "sha256": "a4dfc2fd9139e37945d6815db327808a87449a8724aea05ce642d79f52ef6176",
+      "sha256": "64fc6f3a9b3b9773376490c7547df120611c8a069f7b91b0a4a8168b8c231575",
       "template": "templates/state/progress.md.tmpl"
     },
     ".harness/handoff.md": {
@@ -83,7 +83,7 @@
     },
     ".harness/decisions.md": {
       "class": "seed",
-      "sha256": "9a1bf71e0deb5d81ab2341d9dd881322a50b49d0ea77a2538485915be295fb95",
+      "sha256": "6163760833e332b2050f15287989325a46bda76ce3fa23765d69f2a7488b57b8",
       "template": "templates/state/decisions.md"
     },
     ".harness/quality.md": {
@@ -113,7 +113,7 @@
     },
     "README.md": {
       "class": "seed",
-      "sha256": "5d8d7d471df0ec5c0622c1b2644191824f06fe93e7f8a6396d5c0edbdca3a50b",
+      "sha256": "d83992905cdf6468dc8fb70bce26eb791d75d8d7fcc3dcc16eeb366db937056a",
       "template": "templates/README.md.tmpl"
     },
     ".github/workflows/harness.yml": {
@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "69baf74a33fc04c03579ce1af4344e0de5f6bfade335530554569f20097d1a70",
+      "sha256": "8bc0b73a3d19b96834493a1232ce245db6eb7373798c99254aa852ed460a5a84",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

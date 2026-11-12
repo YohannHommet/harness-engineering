@@ -4,6 +4,20 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-11-13
+
+### Changed
+
+- Context policy: warn at **40%** of the window, alert at **55%**; reset is the default strategy
+  and is configurable per project. The absolute token target and the 75% compaction trigger are
+  gone.
+- The entry file states the threshold and the command, so the rule is actionable in one line.
+
+### Added
+
+- `scripts/resume.sh` generates a paste-ready briefing for a fresh conversation.
+- `scripts/sense.sh --used/--window` evaluates usage against the thresholds.
+
 ## [3.0.0] - 2026-11-12
 
 ### Changed

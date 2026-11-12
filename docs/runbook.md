@@ -31,6 +31,7 @@ costs more than a missing one.
 | `gate.sh check` reports E010 | two features in progress | block one, finish the other |
 | `audit.sh` fails on the entry file | it grew past budget | move detail into `docs/`, leave a pointer |
 | `sense.sh` reports dead pointers | a document was renamed | fix the pointer in the same change |
+| context alert at 55% | the session is degrading | run `./scripts/resume.sh`, reset, paste the prompt |
 | `scaffold.sh check` fails | a generated file was edited or a fill marker remains | run `./scaffold.sh check --strict` for detail |
 | `check-layout.py` fails | the AGENTS.md or .agents conventions are violated | the message names the file and the rule |
 | The agent keeps re-reading the same file | state is not written down | update `.harness/progress.md` and handoff |

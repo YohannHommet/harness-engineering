@@ -4,6 +4,25 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-11-13
+
+### Changed
+
+- Session context policy is percentage-based: **warn at 40%**, **alert at 55%** of the model
+  window. The absolute 40k working-memory target and the 75% compaction trigger are removed; they
+  do not survive contact with 1M-token windows.
+- `context.strategy` (`reset` | `compact`) is a project choice in `.harness/config.json`, set at
+  scaffold time with `--context-strategy` and defaulting to `reset`.
+
+### Added
+
+- `scripts/resume.sh`: generates `.harness/resume-prompt.md`, a paste-ready briefing for a fresh
+  conversation (feature, verification command, scope lock, last session, last handoff, policy).
+- `scripts/sense.sh --used <tokens> --window <tokens>`: evaluates session usage against the
+  configured thresholds, so 40/55 is executable rather than advisory.
+- `status.sh` shows the strategy and whether a resume prompt exists; `closeout.sh` regenerates it
+  for reset-strategy projects.
+
 ## [3.0.1] - 2026-11-13
 
 ### Fixed

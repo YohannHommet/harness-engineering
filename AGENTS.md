@@ -51,7 +51,7 @@ A feature is done when its declared command exited 0 and the gate recorded the e
 Context is a cost and quality budget, not a correctness limit; anything that must hold belongs in a
 gate or hook, not in prose. Read before editing, by line range over ~150 lines; delegate broad
 exploration (>5 files) to a subagent and keep only `file:line` answers; distil output to the lines
-that decide the next action.
+that decide the next action. At 40% of the window, warn; at 55%, run `./scripts/resume.sh`, reset and paste its prompt.
 
 ## Forbidden
 

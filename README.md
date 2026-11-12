@@ -32,6 +32,7 @@ Then, in the new repository:
 ./init.sh                 # install, verify, print the start command
 ./scripts/status.sh       # one screen of state
 ./scripts/gate.sh next    # the next feature to work on
+./scripts/resume.sh       # prompt to continue in a fresh conversation
 ```
 
 ## Scaffolder
@@ -83,6 +84,17 @@ Files are recorded in `.harness/manifest.json` with a SHA-256 and one of three c
 
 They answer different questions: is the code good now, may this be called done, and does the
 harness still enforce anything.
+
+## Session boundaries
+
+The context policy is percentage-based, because a fixed token target ages badly when windows grow:
+**warn at 40%** of the model window, **alert at 55%**. At the alert you run `./scripts/resume.sh`,
+which writes `.harness/resume-prompt.md` — a paste-ready briefing carrying the active feature, its
+verification command, the scope lock, the last session entry and the last handoff — then you reset
+the conversation. Resetting is the default strategy (`context.strategy` in `.harness/config.json`);
+`compact` remains available for teams that prefer it, and `scaffold.sh init --context-strategy`
+records the choice. `./scripts/sense.sh --used <tokens> --window <tokens>` evaluates usage against
+the thresholds, so they are executable rather than advisory.
 
 ## Autonomy ladder
 

@@ -3,6 +3,13 @@
   "version": 1,
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "profile": "full",
+  "context": {
+    "strategy": "reset",
+    "window_tokens": 1000000,
+    "warning_at_percent": 40,
+    "alert_at_percent": 55,
+    "on_alert": "./scripts/resume.sh"
+  },
   "profiles": {
     "full": {
       "description": "Sensors run after every meaningful change. Correct for smaller models and unfamiliar codebases.",

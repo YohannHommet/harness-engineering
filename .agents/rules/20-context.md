@@ -38,11 +38,17 @@ Cross-cutting exploration (more than ~5 files, recursive search, log archaeology
 subagent or a separate session. Give it the question, not the context. Take back only the
 answer and `file:line` references. This is a context airlock: the noise stays outside.
 
-## Compaction
+## Session boundaries: reset first
 
-- Compact at ~75% of the effective budget, not at saturation.
-- Preserve: the goal, the verified state, the active failing check, the file being edited.
-- Drop: abandoned attempts, superseded errors, verbose listings.
-- Compress history into decisions ("import cycle in db.ts fixed by moving the type to types.ts"),
-  never into vague summaries.
-- The durable record is `.harness/progress.md` and `.harness/handoff.md`, not the conversation.
+The window is large, not infinite. Two thresholds, as a share of the model's window:
+
+- **40%: warning.** Finish the current thought, update state, start planning the exit.
+- **55%: alert.** Run `./scripts/resume.sh`, reset the conversation, paste the generated prompt.
+  A clean window plus a precise briefing beats a summarized one: compaction preserves the "what"
+  and loses the "why", exactly when the "why" is what you need next.
+
+The strategy is a project preference in `.harness/config.json` (`context.strategy`): `reset`
+(default) or `compact`. If the project chooses `compact`, preserve the goal, the verified state,
+the active failing check and the file being edited; compress history into decisions, never into
+vague summaries. Either way the durable record is `.harness/progress.md` and
+`.harness/handoff.md`, never the conversation.
