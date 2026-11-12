@@ -1,5 +1,5 @@
 {
-  "template_version": "3.0.0",
+  "template_version": "3.0.1",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -63,7 +63,7 @@
     },
     ".harness/config.json": {
       "class": "managed",
-      "sha256": "b88c5d4fa0a879658ab9a7827e4f1ad418f19ed166dfc2787b790f0d1fbaa330",
+      "sha256": "f567cc8b8a7778d59c824a2f67e00a0d60e3e0e271fd6695785a6f26f71a29b8",
       "template": "templates/state/config.json.tmpl"
     },
     ".harness/features.json": {
@@ -111,36 +111,6 @@
       "sha256": "550cbff3a1933f6c6b1024c459897bf02950807e727ee49de0d0484858e84720",
       "template": "templates/state/features.schema.json"
     },
-    "docs/hosts/codex.md": {
-      "class": "managed",
-      "sha256": "f660593f541275fdbb60bdf7f3b92805704202b466dbaf955f51a04b697b397b",
-      "template": "templates/hosts/codex.md"
-    },
-    "docs/hosts/agy.md": {
-      "class": "managed",
-      "sha256": "bb2510c16d4bc84a0af381adfa1934ea5f252a0fdbd0989eb14c5f98527224ee",
-      "template": "templates/hosts/agy.md"
-    },
-    "docs/hosts/dsh.md": {
-      "class": "managed",
-      "sha256": "83ddf1b9dcaae7e9b959447e73f0b2be204a0312c74f3156364c623a45c89f79",
-      "template": "templates/hosts/dsh.md"
-    },
-    ".codex/config.toml": {
-      "class": "managed",
-      "sha256": "d9a3e184dc9879d3bb1a6d5f5b54fda1b6fc9b67156e4b94e07119e0808fd664",
-      "template": "templates/projections/codex/config.toml"
-    },
-    ".agents/hooks.json": {
-      "class": "managed",
-      "sha256": "0b78c99a0ab1741f876d6c8193cf946113b75a9659d00e7e8f8f6a9fe796f171",
-      "template": "templates/projections/agy/hooks.json"
-    },
-    ".harness/dsh-profile.patch.yaml": {
-      "class": "managed",
-      "sha256": "ff43916fbf4fa6c4214e4a9ee03c9105d4dabda549a0ecc6ef5f9f47d7cb4774",
-      "template": "templates/projections/dsh/profile.patch.yaml"
-    },
     "README.md": {
       "class": "seed",
       "sha256": "5d8d7d471df0ec5c0622c1b2644191824f06fe93e7f8a6396d5c0edbdca3a50b",
@@ -163,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "00029f6420eeeab49a650637d70861f0c4a26a5aa8405022b0261d86eb7a1e9c",
+      "sha256": "69baf74a33fc04c03579ce1af4344e0de5f6bfade335530554569f20097d1a70",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

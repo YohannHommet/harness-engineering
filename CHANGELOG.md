@@ -4,6 +4,19 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] - 2026-11-13
+
+### Fixed
+
+- The manifest update shadowed the target directory with a loop variable, so recorded hashes could
+  go stale after a render. Caught by `scaffold.sh self --check`; the check now also prunes entries
+  whose template was retired and only scans fill markers in files that are meant to carry them.
+
+### Removed
+
+- Leftover provider artifacts from the 2.x line: `templates/hosts/` and
+  `.harness/dsh-profile.patch.yaml`.
+
 ## [3.0.0] - 2026-11-12
 
 ### Changed

@@ -32,7 +32,7 @@ import render as render_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "templates")
-TEMPLATE_VERSION = "3.0.0"
+TEMPLATE_VERSION = "3.0.1"
 STANDARD = "AGENTS.md + .agents (Agent Skills)"
 
 
@@ -260,7 +260,16 @@ def materialise(plan, target, values, force=False):
             os.chmod(destination, 0o755)
         written.append(entry["target"])
 
-    files = dict(previous_files)
+    planned = {entry["target"] for entry in plan}
+    files = {}
+    for relative, record in previous_files.items():
+        template = record.get("template")
+        if template and not os.path.exists(os.path.join(ROOT, template)):
+            continue  # template retired: the artifact no longer has a source
+        if (record.get("class") == "managed" and relative not in planned
+                and not os.path.exists(os.path.join(target, relative))):
+            continue
+        files[relative] = record
     for entry in plan:
         destination = os.path.join(target, entry["target"])
         if not os.path.exists(destination):
@@ -349,6 +358,8 @@ def cmd_check(args):
     if manifest is None:
         sys.exit("no .harness/manifest.json in " + target + "; run scaffold.sh init")
     problems, markers = [], []
+    config = read_json(os.path.join(target, ".harness", "config.json"), {}) or {}
+    marker_files = set((config.get("harness", {}) or {}).get("marker_files", ["docs/architecture.md"]))
     for relative, record in manifest.get("files", {}).items():
         destination = os.path.join(target, relative)
         if not os.path.exists(destination):
@@ -356,7 +367,7 @@ def cmd_check(args):
             continue
         if record.get("class") == "managed" and record.get("sha256") != sha256_of(destination):
             markers.append("locally modified managed file: " + relative)
-        if record.get("class") in ("managed", "seed") and relative.endswith(".md"):
+        if relative in marker_files:
             with open(destination, "r", encoding="utf-8", errors="replace") as handle:
                 for marker in render_mod.unresolved_markers(handle.read()):
                     markers.append(relative + ": " + marker)
