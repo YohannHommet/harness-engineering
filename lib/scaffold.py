@@ -32,7 +32,7 @@ import render as render_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "templates")
-TEMPLATE_VERSION = "3.1.0"
+TEMPLATE_VERSION = "3.2.0"
 STANDARD = "AGENTS.md + .agents (Agent Skills)"
 
 
@@ -269,7 +269,7 @@ def materialise(plan, target, values, force=False):
             continue  # template retired: the artifact no longer has a source
         if (record.get("class") == "managed" and relative not in planned
                 and not os.path.exists(os.path.join(target, relative))):
-            continue
+            continue  # phantom entry: the file is gone and no template produces it
         files[relative] = record
     for entry in plan:
         destination = os.path.join(target, entry["target"])
@@ -406,6 +406,25 @@ def cmd_status(args):
     return 0
 
 
+def prune_orphans(target, plan, previous_files):
+    """Delete managed files that the new plan no longer produces.
+
+    Only upgrade calls this: an upgrade is the moment a template can retire an
+    artifact. Never prune seeds or user files, and never prune in self mode,
+    where the plan deliberately contains only rendered templates.
+    """
+    planned = {entry["target"] for entry in plan}
+    removed = []
+    for relative, record in previous_files.items():
+        if record.get("class") != "managed" or relative in planned:
+            continue
+        path = os.path.join(target, relative)
+        if os.path.exists(path):
+            os.remove(path)
+            removed.append(relative)
+    return removed
+
+
 def cmd_upgrade(args):
     target = os.path.abspath(args.target or ".")
     manifest = read_json(os.path.join(target, ".harness", "manifest.json"), None)
@@ -416,8 +435,11 @@ def cmd_upgrade(args):
     answers, plan = scaffold(target, manifest.get("answers", {}).get("project"),
                              manifest.get("answers", {}).get("stack"), force=args.force,
                              context_strategy=strategy)
+    removed = prune_orphans(target, plan, read_json(os.path.join(target, ".harness", "manifest.json"), {}).get("files", {}))
     written, conflicts = materialise(plan, target, answers, force=args.force)
     print("upgraded " + str(len(written)) + " files to template " + TEMPLATE_VERSION)
+    if removed:
+        print("pruned " + str(len(removed)) + " retired artifact(s): " + ", ".join(sorted(removed)))
     if conflicts:
         print("skipped locally edited files (use --force to overwrite): " + ", ".join(conflicts))
     return 0

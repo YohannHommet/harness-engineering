@@ -10,9 +10,9 @@ was verified when, and what was merely claimed.
 - Standard startup path: `./init.sh`
 - Standard verification path: `./scripts/verify.sh`
 - Highest-priority unfinished feature: none
-- Total features passing / total: 4 / 5
+- Total features passing / total: 9 / 9
 - Current blocker: none
-- Last green verification: `./scripts/verify.sh`, `./tests/harness-selftest.sh` (36/36), `./scripts/resume.sh --check`
+- Last green verification: `./scripts/verify.sh`, `./tests/harness-selftest.sh` (47/47), `./scaffold.sh self --check`, `./scripts/audit.sh` (0/0)
 
 ## Session Log
 
@@ -64,3 +64,21 @@ was verified when, and what was merely claimed.
   `./scripts/sense.sh --used 600000 --window 1000000` (exit 1 as expected).
 - Evidence captured: F-005 passing via the gate.
 - Commits: "feat(context)!: percentage thresholds and reset-first resume prompt".
+### Session 005
+
+- Date: 2026-11-13
+- Goal: close the independent-review findings — the context guard was decorative, a vendor
+  artifact had been written into the repo, prune was duplicated, and version/changelog disagreed.
+- Completed: removed `.claude/` and the broken scripts; `sense.sh --check` on the
+  `HARNESS_CONTEXT_USED`/`HARNESS_CONTEXT_WINDOW` contract; argv-safe `run.py` that refuses to
+  execute at the alert; `closeout --hook` blocks on an alert; `wiring.sh` emits gitignored
+  fragments and refuses inside the template; `prune_orphans` is single and upgrade-only;
+  published `docs/reviews/2026-11-13-independent-review.md`; bumped to 3.2.0 with a changelog
+  entry and D-012.
+- Verification run: `./tests/harness-selftest.sh` (47/47), `./scripts/verify.sh`,
+  `./scaffold.sh self --check`, `./scripts/audit.sh` (0 critical), five stack scaffolds.
+- Evidence captured: F-006 to F-009 passing via the gate.
+- Commits: "feat(harness): enforce context through an environment contract".
+- Known risk or unresolved issue: enforcement depends on the runtime exporting usage; without it
+  the policy is advisory. Evals are graded, not replayed on a real trace.
+- Next best step: dogfood one real project and record friction in `docs/failure-log.md`.

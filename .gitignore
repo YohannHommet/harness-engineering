@@ -4,6 +4,7 @@
 .harness/trace/.*
 .harness/loop-state.json
 .harness/STOP
+.harness/wiring/
 
 # editor and OS noise
 .DS_Store

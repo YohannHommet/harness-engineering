@@ -30,7 +30,9 @@ for instructions and **`.agents/skills`** for procedures. It ships no vendor-spe
 
 One feature at a time, a declared verification before anything can be called done, and a handoff
 when a session ends mid-feature. At 40% of the context window you get a warning; at 55% you run
-`./scripts/resume.sh` and continue in a fresh conversation with a generated briefing. `AGENTS.md` is the contract; `docs/harness-briefing.md` explains
+`./scripts/resume.sh` and continue in a fresh conversation with a generated briefing. If the
+runtime exports `HARNESS_CONTEXT_USED`, `./scripts/run.py -- <command>` refuses to run commands
+past the alert. `AGENTS.md` is the contract; `docs/harness-briefing.md` explains
 why it exists and `docs/standards.md` lists the conventions it follows.
 
 ## Any agent

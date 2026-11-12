@@ -224,6 +224,66 @@ else
 fi
 rm -rf "$OUT"
 
+echo "== context enforcement =="
+DIR="$(fresh_copy)"
+expect "sense --check passes below the warning" pass "$DIR" env HARNESS_CONTEXT_USED=100000 ./scripts/sense.sh --check
+expect "sense --check warns without failing" pass "$DIR" env HARNESS_CONTEXT_USED=450000 ./scripts/sense.sh --check
+expect "sense --check fails at the alert" fail "$DIR" env HARNESS_CONTEXT_USED=600000 ./scripts/sense.sh --check
+rm -f "$DIR/.guard-marker"
+( cd "$DIR" && HARNESS_CONTEXT_USED=600000 HARNESS_ROOT="$DIR" ./scripts/run.py -- sh -c "touch .guard-marker" ) >/dev/null 2>&1 || true
+if [ ! -f "$DIR/.guard-marker" ]; then ok "run.py refuses to execute at the alert"; else bad "run.py executed despite the alert"; fi
+( cd "$DIR" && HARNESS_CONTEXT_USED=100000 HARNESS_ROOT="$DIR" ./scripts/run.py -- sh -c "touch .guard-marker" ) >/dev/null 2>&1 || true
+if [ -f "$DIR/.guard-marker" ]; then ok "run.py executes below the alert"; else bad "run.py blocked a command below the alert"; fi
+CODE=0
+( cd "$DIR" && HARNESS_CONTEXT_USED=600000 HARNESS_ROOT="$DIR" ./scripts/closeout.sh --hook ) >/dev/null 2>&1 || CODE=$?
+if [ "$CODE" -eq 2 ]; then ok "closeout --hook blocks on a context alert"; else bad "closeout --hook ignored the alert (exit $CODE)"; fi
+rm -rf "$DIR"
+
+echo "== prune: upgrade only =="
+DIR="$(fresh_copy)"
+printf '# obsolete\n' > "$DIR/.harness/obsolete.md"
+python3 - "$DIR" <<'PY'
+import json, sys
+path = sys.argv[1] + "/.harness/manifest.json"
+data = json.load(open(path))
+data["files"][".harness/obsolete.md"] = {"class": "managed", "sha256": "0"*64, "template": "templates/never-existed.md"}
+json.dump(data, open(path, "w"), indent=2)
+PY
+( cd "$DIR" && HARNESS_ROOT="$DIR" ./scaffold.sh upgrade >/dev/null 2>&1 ) || true
+if [ ! -f "$DIR/.harness/obsolete.md" ]; then ok "upgrade prunes a retired managed artifact"; else bad "upgrade did not prune the retired artifact"; fi
+rm -rf "$DIR"
+DIR="$(fresh_copy)"
+printf '# keep me\n' > "$DIR/.harness/keep.md"
+python3 - "$DIR" <<'PY'
+import json, sys
+path = sys.argv[1] + "/.harness/manifest.json"
+data = json.load(open(path))
+data["files"][".harness/keep.md"] = {"class": "managed", "sha256": "0"*64, "template": "templates/never-existed.md"}
+json.dump(data, open(path, "w"), indent=2)
+PY
+( cd "$DIR" && HARNESS_ROOT="$DIR" ./scaffold.sh self >/dev/null 2>&1 ) || true
+if [ -f "$DIR/.harness/keep.md" ]; then ok "self never prunes"; else bad "self deleted a managed file"; fi
+rm -rf "$DIR"
+
+echo "== wiring =="
+DIR="$(fresh_copy)"
+expect "wiring refuses to emit inside the template repository" fail "$DIR" ./scripts/wiring.sh --emit claude-code
+rm -rf "$DIR"
+OUT="$(mktemp -d)"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name wire-proj >/dev/null 2>&1 )
+( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/wiring.sh --emit claude-code >/dev/null 2>&1 ) || true
+if [ -f "$OUT/.harness/wiring/claude-code.json" ] && [ ! -e "$OUT/.claude" ]; then
+  ok "wiring writes a local fragment and no vendor directory"
+else
+  bad "wiring polluted the project or wrote nothing"
+fi
+if ( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/wiring.sh --print codex ) 2>/dev/null | grep -q "project_doc_max_bytes"; then
+  ok "wiring --print emits a fragment without writing"
+else
+  bad "wiring --print failed"
+fi
+rm -rf "$OUT"
+
 echo "== guard =="
 DIR="$(fresh_copy)"
 expect "rm -rf / is denied" fail "$DIR" ./scripts/guard.py --command "rm -rf /"

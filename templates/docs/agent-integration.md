@@ -33,7 +33,30 @@ Four integration shapes, in increasing order of effort. Any one of them is enoug
 If a runtime offers hooks, wire them to the same scripts: a pre-execution check to
 `scripts/guard.py`, a post-edit check to `scripts/audit.sh --fast`, and a turn-end check to
 `scripts/closeout.sh --hook`. The repository does not ship those configs, because they are a
-runtime concern and they drift; the scripts are the stable interface.
+runtime concern and they drift; the scripts are the stable interface. `./scripts/wiring.sh` prints
+the three integration points and can emit a local fragment under `.harness/wiring/` (gitignored).
+
+## Context enforcement: the environment contract
+
+A percentage policy is only enforceable if something exports the current usage. The contract is
+two integers:
+
+| Variable | Meaning | Fallback |
+| --- | --- | --- |
+| `HARNESS_CONTEXT_USED` | tokens used by the current conversation | unset means advisory only |
+| `HARNESS_CONTEXT_WINDOW` | the model window | `.harness/config.json` `context.window_tokens` |
+
+Three scripts honour it, and they are the only enforcement surface:
+
+- `scripts/sense.sh --check` — exits 1 at the alert threshold, prints a warning between warning
+  and alert, exits 0 below. Cheap enough for a pre-command hook.
+- `scripts/run.py -- <command>` — runs a command, refuses to run it at or above the alert, and
+  exits 2 with the instruction to run `scripts/resume.sh` and reset. `--require-context` makes a
+  missing `HARNESS_CONTEXT_USED` fatal instead of advisory.
+- `scripts/closeout.sh --hook` — counts a context alert as a hard problem at turn end, so a
+  session cannot be closed past the alert.
+
+If the runtime cannot export usage, the policy degrades to advisory — that is stated, not hidden.
 
 ## What is deliberately absent
 

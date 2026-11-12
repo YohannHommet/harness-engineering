@@ -4,6 +4,29 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-11-13
+
+### Added
+
+- **Environment contract for context enforcement:** `HARNESS_CONTEXT_USED` and
+  `HARNESS_CONTEXT_WINDOW`. `sense.sh --check` exits 1 at the alert, `run.py` refuses to execute
+  a command at or above it, and `closeout.sh --hook` counts an alert as a hard problem.
+- `scripts/wiring.sh`: prints the three integration points and can emit a gitignored fragment
+  under `.harness/wiring/`; it refuses to emit inside the template repository.
+- `scaffold.sh upgrade` prunes managed artifacts the new plan no longer produces; `self` never
+  prunes.
+- `docs/reviews/2026-11-13-independent-review.md`: a re-runnable review with the grid used, the
+  findings and the residual risks.
+
+### Fixed
+
+- The previous context guard was decorative: it called a flag that did not exist and executed the
+  command anyway. Caught by an evidence-based review, not by reading the code.
+- A wiring helper wrote a vendor file (`.claude/settings.json`) into the repository root, breaking
+  the provider-neutrality decision. Removed; emission now targets a gitignored path.
+- Prune logic was duplicated and ran on every render; it is now a single upgrade-only function with
+  tests for both directions.
+
 ## [3.1.0] - 2026-11-13
 
 ### Changed

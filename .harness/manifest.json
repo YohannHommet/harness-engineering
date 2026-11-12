@@ -1,5 +1,5 @@
 {
-  "template_version": "3.1.0",
+  "template_version": "3.2.0",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -33,7 +33,7 @@
     },
     "docs/runbook.md": {
       "class": "managed",
-      "sha256": "b03cf34a7173897bae8422f97bdc10d9376a254025ae8ebeb3e0aaf58b154302",
+      "sha256": "a251cec8bf4b5fe7fac446ffd7f8707a16b2231f12724a39421ab08ea04cb6fc",
       "template": "templates/docs/runbook.md"
     },
     "docs/failure-log.md": {
@@ -68,7 +68,7 @@
     },
     ".harness/features.json": {
       "class": "seed",
-      "sha256": "aff8332c38d82be8d35340f6959040bbdd8f6d921db454c9274240b30e5110c9",
+      "sha256": "d173950f4d90ada480a20e51f836b89fb9b56c79e93fd251c8e06d8f99895cab",
       "template": "templates/state/features.json.tmpl"
     },
     ".harness/progress.md": {
@@ -83,7 +83,7 @@
     },
     ".harness/decisions.md": {
       "class": "seed",
-      "sha256": "6163760833e332b2050f15287989325a46bda76ce3fa23765d69f2a7488b57b8",
+      "sha256": "d88b9771bb351780ebe827865c50e4c3c174c444b07d7c1f41ff59f87423327e",
       "template": "templates/state/decisions.md"
     },
     ".harness/quality.md": {
@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "8bc0b73a3d19b96834493a1232ce245db6eb7373798c99254aa852ed460a5a84",
+      "sha256": "ae27de8d69b68ca8de7b797c74a109eaf0a18011088b88c1dba82078e9e24783",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {
@@ -143,7 +143,7 @@
     },
     "docs/agent-integration.md": {
       "class": "managed",
-      "sha256": "b292043685db45d51b15fc6872d4084cb5e5cc01a9e5ec500edf1e009f0ac553",
+      "sha256": "31527a44a936d8de3db9c26c2c769d7826748bcff9f95dfb0a213096f37563bb",
       "template": "templates/docs/agent-integration.md"
     },
     "docs/standards.md": {

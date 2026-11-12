@@ -110,3 +110,19 @@ does not see them will spend an hour re-deciding.
   habit and one window size into a template meant for many projects.
 - **Constraint created:** `sense.sh --used/--window` evaluates the thresholds; `closeout.sh`
   regenerates the prompt; `scaffold.sh init --context-strategy reset|compact` records the choice.
+
+## D-012: Context enforcement is an environment contract, not a promise
+
+- **Date:** 2026-11-13
+- **Decision:** the guard reads `HARNESS_CONTEXT_USED` and `HARNESS_CONTEXT_WINDOW`. Three scripts
+  enforce it — `sense.sh --check`, `run.py` (refuses to execute at the alert), `closeout.sh --hook`
+  (cannot close past the alert). Without the variables the policy is advisory, and the documentation
+  says so.
+- **Why:** a threshold nobody can evaluate is decoration. A previous version claimed enforcement
+  while the wrapper called a flag that did not exist; the review caught it. The environment
+  contract is the smallest interface any runtime can satisfy without shipping vendor configuration.
+- **Rejected alternative:** parse the runtime's session log. It is per-vendor, brittle, and would
+  reintroduce exactly the coupling D-010 removed.
+- **Constraint created:** any new enforcement must name its artefact source and prove, in the
+  self-test, that it blocks when the threshold is crossed.
+

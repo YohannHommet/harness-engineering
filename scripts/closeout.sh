@@ -67,6 +67,15 @@ if [ -f .harness/clean-state-checklist.md ]; then
   ok "clean-state checklist available for the human review"
 fi
 
+if [ -n "${HARNESS_CONTEXT_USED:-}" ] && [ -x scripts/sense.sh ]; then
+  if ! ./scripts/sense.sh --check >/dev/null 2>&1; then
+    bad "context alert: run ./scripts/resume.sh, reset, paste the prompt"
+    PROBLEMS=$((PROBLEMS + 1))
+  else
+    ok "context within the working range"
+  fi
+fi
+
 STRATEGY="$(jget "$CONFIG" context.strategy)"
 if [ -n "$ACTIVE" ] && [ "$STRATEGY" = "reset" ] && [ -x scripts/resume.sh ]; then
   if ./scripts/resume.sh --quiet >/dev/null 2>&1; then

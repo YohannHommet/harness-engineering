@@ -24,8 +24,10 @@ HARD_CAP=24000
 EXIT=0
 USED_TOKENS=""
 WINDOW_OVERRIDE=""
+CHECK_ONLY=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --check) CHECK_ONLY=1; shift ;;
     --used) USED_TOKENS="${2:-}"; shift 2 ;;
     --window) WINDOW_OVERRIDE="${2:-}"; shift 2 ;;
     *) shift ;;
@@ -40,6 +42,32 @@ STRATEGY="${STRATEGY:-reset}"
 WINDOW="${WINDOW:-1000000}"
 WARN_PCT="${WARN_PCT:-40}"
 ALERT_PCT="${ALERT_PCT:-55}"
+
+if [ "$CHECK_ONLY" -eq 1 ]; then
+  # Environment contract: the runtime exports how much of the window is used.
+  USED="${HARNESS_CONTEXT_USED:-}"
+  WINDOW="${HARNESS_CONTEXT_WINDOW:-$(jget "$CONFIG" context.window_tokens)}"
+  WINDOW="${WINDOW:-1000000}"
+  WARN_PCT="$(jget "$CONFIG" context.warning_at_percent)"
+  ALERT_PCT="$(jget "$CONFIG" context.alert_at_percent)"
+  WARN_PCT="${WARN_PCT:-40}"
+  ALERT_PCT="${ALERT_PCT:-55}"
+  if [ -z "$USED" ]; then
+    printf 'context: no HARNESS_CONTEXT_USED exported, advisory only\n'
+    exit 0
+  fi
+  case "$USED" in (*[!0-9]*) printf 'context: HARNESS_CONTEXT_USED must be an integer\n'; exit 2 ;; esac
+  PCT=$((USED * 100 / WINDOW))
+  printf 'context: %s / %s tokens (%s%%), warn %s%%, alert %s%%\n' "$USED" "$WINDOW" "$PCT" "$WARN_PCT" "$ALERT_PCT"
+  if [ "$PCT" -ge "$ALERT_PCT" ]; then
+    printf 'context alert: run ./scripts/resume.sh, reset the conversation, paste the prompt\n'
+    exit 1
+  fi
+  if [ "$PCT" -ge "$WARN_PCT" ]; then
+    printf 'context warning: finish the thought, update state, prepare the reset\n'
+  fi
+  exit 0
+fi
 
 hdr "Session context policy"
 printf 'strategy: %s | window: %s tokens | warn at %s%% | alert at %s%%\n' \
