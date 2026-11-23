@@ -46,7 +46,10 @@ itself, kept separate from feature commits).
   `./scaffold.sh self`; CI runs `./scaffold.sh self --check` and fails on drift.
 - A new rule must earn its place: if it does not change behaviour, delete it. Length and ambiguity
   are paid on every turn.
-- Every new gate needs a self-test that proves it can fail.
+- Every new gate needs a self-test that proves it can fail, and every claim of completion needs a
+  command that was actually executed.
+- A script that writes into the repository (fragments, generated files) must refuse to run inside
+  the template repository itself, and must write only under a gitignored path.
 
 ## Review checklist
 
