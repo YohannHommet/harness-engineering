@@ -1,5 +1,5 @@
 {
-  "template_version": "3.2.0",
+  "template_version": "3.2.1",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -38,7 +38,7 @@
     },
     "docs/failure-log.md": {
       "class": "seed",
-      "sha256": "c342a1da3f902ec545d53ae8f6ce39ca85107adc834150b3b88c6d05686a122e",
+      "sha256": "e7b74714a503321bfb86a2df914a35d089a879b4f3b9a76e09eb11b0962983bb",
       "template": "templates/docs/failure-log.md"
     },
     "docs/exec-plans/TEMPLATE.md": {
@@ -57,12 +57,12 @@
       "template": "templates/docs/design-docs/TEMPLATE.md"
     },
     ".harness/budget.json": {
-      "class": "managed",
+      "class": "seed",
       "sha256": "e11fb1f3dd18fe18f0e5d63aaec41d511ef3902d0dc7aa3590b5869966aee383",
       "template": "templates/state/budget.json"
     },
     ".harness/config.json": {
-      "class": "managed",
+      "class": "seed",
       "sha256": "4aa79e336b8250085ee5f3bb3daf77ca89d1aecdf837235686d1a82c6dc95ebb",
       "template": "templates/state/config.json.tmpl"
     },
@@ -83,7 +83,7 @@
     },
     ".harness/decisions.md": {
       "class": "seed",
-      "sha256": "d88b9771bb351780ebe827865c50e4c3c174c444b07d7c1f41ff59f87423327e",
+      "sha256": "a6067d8833724be44cbbe753dceaa1729344be01e88bb41446f5e279edd4bffb",
       "template": "templates/state/decisions.md"
     },
     ".harness/quality.md": {
@@ -102,7 +102,7 @@
       "template": "templates/state/clean-state-checklist.md"
     },
     ".harness/arch-rules.json": {
-      "class": "managed",
+      "class": "seed",
       "sha256": "0e831f0f8de7d01def4a132d9b9a9f4ce0358ddc38eff54c15eedfb5095aa12e",
       "template": "templates/state/arch-rules.json"
     },
@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "ae27de8d69b68ca8de7b797c74a109eaf0a18011088b88c1dba82078e9e24783",
+      "sha256": "57e49251af8391e9671ce71b2ba11ed367739d2905ff5555257be7fd900cebf6",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

@@ -4,6 +4,18 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.2.1] - 2026-11-30
+
+### Fixed
+
+- `.harness/config.json`, `budget.json` and `arch-rules.json` are `seed` files: a legitimate edit of
+  the commands or thresholds is no longer reported as managed drift. Found by dogfooding a real
+  project (see `docs/failure-log.md`).
+- Completion evidence now records that the verified tree was uncommitted, instead of pointing at
+  the parent commit without saying so.
+- `closeout.sh` no longer accepts an untouched progress placeholder as a session update.
+- `scaffold.sh init` reports how many fill markers remain and why `check --strict` is red.
+
 ## [3.2.0] - 2026-11-13
 
 ### Added

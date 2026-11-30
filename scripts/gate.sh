@@ -70,12 +70,18 @@ cmd_pass() {
     exit 1
   fi
 
-  local commit digestvalue
+  local commit digestvalue note
   commit="$(repo_commit)"
   digestvalue="$(digest "$logfile")"
+  note="captured by gate.sh"
+  if [ "$(repo_dirty)" = "dirty" ]; then
+    note="$note; working tree was dirty at capture, so this commit is the parent of the verified code"
+  elif [ "$(repo_dirty)" = "no-git" ]; then
+    note="$note; not a git repository, so the commit field is meaningless"
+  fi
   python3 "$STATE_PY" add-evidence "$id" \
     --command "$command" --exit 0 --commit "$commit" --digest "sha256:$digestvalue" \
-    --notes "captured by gate.sh"
+    --notes "$note"
   python3 "$STATE_PY" set-status "$id" passing --force
   ok "$id is passing with recorded evidence (commit $commit, log ${logfile#$HARNESS_ROOT/})"
 }

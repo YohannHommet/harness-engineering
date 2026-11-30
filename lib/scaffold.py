@@ -32,7 +32,7 @@ import render as render_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "templates")
-TEMPLATE_VERSION = "3.2.0"
+TEMPLATE_VERSION = "3.2.1"
 STANDARD = "AGENTS.md + .agents (Agent Skills)"
 
 
@@ -188,8 +188,8 @@ def render_entries(answers):
         "docs/exec-plans/TEMPLATE.md": ("templates/docs/exec-plans/TEMPLATE.md", "managed"),
         "docs/product-specs/TEMPLATE.md": ("templates/docs/product-specs/TEMPLATE.md", "managed"),
         "docs/design-docs/TEMPLATE.md": ("templates/docs/design-docs/TEMPLATE.md", "managed"),
-        ".harness/budget.json": ("templates/state/budget.json", "managed"),
-        ".harness/config.json": ("templates/state/config.json.tmpl", "managed"),
+        ".harness/budget.json": ("templates/state/budget.json", "seed"),
+        ".harness/config.json": ("templates/state/config.json.tmpl", "seed"),
         ".harness/features.json": ("templates/state/features.json.tmpl", "seed"),
         ".harness/features.schema.json": ("templates/state/features.schema.json", "managed"),
         ".harness/progress.md": ("templates/state/progress.md.tmpl", "seed"),
@@ -198,7 +198,7 @@ def render_entries(answers):
         ".harness/quality.md": ("templates/state/quality.md", "seed"),
         ".harness/evaluator-rubric.md": ("templates/state/evaluator-rubric.md", "managed"),
         ".harness/clean-state-checklist.md": ("templates/state/clean-state-checklist.md", "managed"),
-        ".harness/arch-rules.json": ("templates/state/arch-rules.json", "managed"),
+        ".harness/arch-rules.json": ("templates/state/arch-rules.json", "seed"),
         ".harness/trace/.gitkeep": ("templates/state/trace/.gitkeep", "managed"),
         ".harness/audit/.gitkeep": ("templates/state/audit/.gitkeep", "managed"),
     }
@@ -316,6 +316,13 @@ def cmd_init(args):
     answers, plan = scaffold(target, args.name, args.stack, args.force, args.context_strategy)
     written, conflicts = materialise(plan, target, answers, force=args.force)
     print("scaffolded " + str(len(written)) + " files into " + target)
+    pending = 0
+    architecture = os.path.join(target, "docs", "architecture.md")
+    if os.path.exists(architecture):
+        pending = len(render_mod.unresolved_markers(render_mod.read_template(architecture)))
+    if pending:
+        print("todo: " + str(pending) + " fill marker(s) in docs/architecture.md; "
+              "scaffold.sh check --strict stays red until they are resolved")
     print("context strategy: " + args.context_strategy + " (change it in .harness/config.json)")
     if conflicts:
         print("kept existing files: " + ", ".join(conflicts))

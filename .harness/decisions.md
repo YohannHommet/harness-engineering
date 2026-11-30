@@ -126,3 +126,15 @@ does not see them will spend an hour re-deciding.
 - **Constraint created:** any new enforcement must name its artefact source and prove, in the
   self-test, that it blocks when the threshold is crossed.
 
+## D-013: Anything the user must edit is a seed, never managed
+
+- **Date:** 2026-11-30
+- **Decision:** `config.json`, `budget.json` and `arch-rules.json` are created once and then owned by
+  the project; `upgrade` never overwrites them and `check` never reports them as drift.
+- **Why:** the scaffold tells the user to edit the commands. A class that treats that edit as
+  corruption makes the first real session fail a gate for doing the right thing.
+- **Rejected alternative:** keep them managed and add a whitelist of "allowed edits". That requires
+  parsing intent, and it is exactly the kind of check that lies.
+- **Constraint created:** template defaults for these files never propagate after creation; changes
+  must be documented in the changelog and applied by hand.
+

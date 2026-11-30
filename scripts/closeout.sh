@@ -50,10 +50,15 @@ fi
 
 if [ -f .harness/progress.md ]; then
   TODAY="$(date +%Y-%m-%d)"
-  if grep -q "$TODAY" .harness/progress.md; then
-    ok "progress.md has an entry from today"
+  LAST_BLOCK="$(awk '/^### Session/{buf=""} {buf = buf $0 "\n"} END{printf "%s", buf}' .harness/progress.md)"
+  FILLED=0
+  printf '%s' "$LAST_BLOCK" | grep -qE '^-[[:space:]]*(Completed|Verification run):[[:space:]]*\S' && FILLED=1
+  if [ "$FILLED" -eq 1 ] && grep -q "$TODAY" .harness/progress.md; then
+    ok "progress.md has a filled session entry from today"
+  elif [ "$FILLED" -eq 1 ]; then
+    warn "progress.md has a filled entry, but not from today"
   else
-    warn "progress.md has no entry from today; append a Session NNN record"
+    warn "progress.md session entry is still empty; fill Completed and Verification run"
   fi
 fi
 

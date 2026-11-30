@@ -22,3 +22,51 @@ Do not delete entries. A failure that disappears from the log reappears in produ
 ## Entries
 
 <!-- Append below this line, newest last. -->
+### 2026-11-30 - Editing .harness/config.json was reported as managed drift
+
+- **What happened:** a scaffolded project was told to set `commands.test`; after the edit,
+  `scaffold.sh check --strict` failed with "locally modified managed file: .harness/config.json".
+- **Expected:** a file the scaffold instructs the user to edit is user-owned.
+- **Subsystem:** state lifecycle.
+- **Root cause:** `config.json`, `budget.json` and `arch-rules.json` were classed `managed`, so any
+  legitimate edit was indistinguishable from corruption.
+- **Fix:** reclassified to `seed`; `check` no longer reports them, `upgrade` never overwrites them.
+- **Verified:** self-test "config.json, budget.json and arch-rules.json are user-owned (no drift)".
+
+### 2026-11-30 - Completion evidence pointed at the parent commit
+
+- **What happened:** `gate.sh pass F-001` recorded commit `1d992ce`, which was the scaffold commit,
+  not the code being verified; the implementation was still uncommitted.
+- **Expected:** the evidence should say which tree it actually verified.
+- **Subsystem:** feedback.
+- **Root cause:** the gate runs before the commit by design, and the note field did not record that.
+- **Fix:** the evidence note now states that the tree was dirty at capture, or that the repository is
+  not a git repository.
+- **Verified:** self-test "gate records that the verified tree was uncommitted".
+
+### 2026-11-30 - Closeout accepted an empty progress entry as an update
+
+- **What happened:** on a fresh scaffold, `closeout.sh` reported "progress.md has an entry from
+  today" although the Session 001 block was the untouched placeholder.
+- **Expected:** an entry counts only when Completed or Verification run has content.
+- **Subsystem:** feedback.
+- **Root cause:** the check only grepped for today's date.
+- **Fix:** the last session block must contain a non-empty Completed or Verification run line.
+- **Verified:** self-test "closeout rejects a placeholder progress entry".
+
+### 2026-11-30 - A fresh scaffold failed check --strict with no explanation
+
+- **What happened:** `scaffold.sh init` exited successfully, then `check --strict` listed five
+  `[NEEDS CLARIFICATION]` markers from `docs/architecture.md` with no hint that this was expected.
+- **Subsystem:** instructions.
+- **Fix:** `init` now prints the marker count, the file, and the fact that strict check stays red
+  until they are resolved; the runbook documents strictness as a post-bootstrap gate.
+- **Verified:** `scaffold.sh init` output on a throwaway project.
+
+### 2026-11-30 - Stack detection only runs at init
+
+- **What happened:** a Python project scaffolded before `tests/` existed kept `commands.test` empty;
+  the harness had to be told the command after the first commit.
+- **Expected:** this is the intended design (a command is claimed only when its evidence exists).
+- **Subsystem:** environment.
+- **Disposition:** documented, not fixed. Commands are a seed file now, so editing them is safe.

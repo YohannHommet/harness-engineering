@@ -265,6 +265,45 @@ PY
 if [ -f "$DIR/.harness/keep.md" ]; then ok "self never prunes"; else bad "self deleted a managed file"; fi
 rm -rf "$DIR"
 
+echo "== evidence honesty =="
+OUT="$(mktemp -d)"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name honest >/dev/null 2>&1 )
+( cd "$OUT" && git init -q && git config user.email a@b.c && git config user.name t && git add -A && git commit -qm "chore: scaffold" )
+printf 'dirty\n' >> "$OUT/AGENTS.md"
+( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/gate.sh pass F-001 -- ./scripts/verify.sh ) >/dev/null 2>&1 || true
+if grep -q "working tree was dirty" "$OUT/.harness/features.json" 2>/dev/null; then
+  ok "gate records that the verified tree was uncommitted"
+else
+  bad "gate records a commit without saying the tree was dirty"
+fi
+CLOSEOUT_OUT="$( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/closeout.sh 2>/dev/null || true )"
+if printf '%s' "$CLOSEOUT_OUT" | grep -q "session entry is still empty"; then
+  ok "closeout rejects a placeholder progress entry"
+else
+  bad "closeout accepted an empty progress entry"
+fi
+rm -rf "$OUT"
+
+echo "== user-editable state =="
+OUT="$(mktemp -d)"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name editable >/dev/null 2>&1 )
+python3 - "$OUT" <<'PY'
+import json, sys
+base = sys.argv[1] + "/.harness/"
+config = json.load(open(base + "config.json")); config["commands"]["test"] = "true"
+json.dump(config, open(base + "config.json", "w"), indent=2)
+budget = json.load(open(base + "budget.json")); budget["autonomy_level"] = 1
+json.dump(budget, open(base + "budget.json", "w"), indent=2)
+rules = json.load(open(base + "arch-rules.json")); rules["rules"] = []
+json.dump(rules, open(base + "arch-rules.json", "w"), indent=2)
+PY
+if ( cd "$REPO" && ./scaffold.sh check --target "$OUT" --strict ) 2>/dev/null | grep -q "locally modified managed file: .harness/config.json"; then
+  bad "editing config.json is still reported as managed drift"
+else
+  ok "config.json, budget.json and arch-rules.json are user-owned (no drift)"
+fi
+rm -rf "$OUT"
+
 echo "== wiring =="
 DIR="$(fresh_copy)"
 expect "wiring refuses to emit inside the template repository" fail "$DIR" ./scripts/wiring.sh --emit claude-code
@@ -277,7 +316,8 @@ if [ -f "$OUT/.harness/wiring/claude-code.json" ] && [ ! -e "$OUT/.claude" ]; th
 else
   bad "wiring polluted the project or wrote nothing"
 fi
-if ( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/wiring.sh --print codex ) 2>/dev/null | grep -q "project_doc_max_bytes"; then
+WIRING_OUT="$( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/wiring.sh --print codex 2>/dev/null || true )"
+if printf '%s' "$WIRING_OUT" | grep -q "project_doc_max_bytes"; then
   ok "wiring --print emits a fragment without writing"
 else
   bad "wiring --print failed"
