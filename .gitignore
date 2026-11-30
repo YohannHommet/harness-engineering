@@ -7,6 +7,7 @@
 .harness/loop-state.json
 .harness/STOP
 .harness/wiring/
+.harness/baseline/
 .harness/resume-prompt.md
 
 # editor and OS noise

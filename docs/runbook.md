@@ -19,6 +19,7 @@ costs more than a missing one.
 | Run the loop controller | `./scripts/loop.py next` |
 | Scaffold a new project | `./scaffold.sh init --target ../project --name project --stack node` |
 | Upgrade harness files | `./scaffold.sh upgrade --target .` |
+| Preview an upgrade | `./scaffold.sh upgrade --target . --dry-run` |
 | Layout contract | `./scripts/check-layout.py` |
 | Scaffold status (CI) | `./scaffold.sh status --json` |
 
@@ -35,6 +36,8 @@ costs more than a missing one.
 | `run.py` exits 2 | the context alert fired, the command did not run | resume, reset, retry |
 | `wiring.sh --emit` refuses | you are in the template repository | run it from a scaffolded project |
 | `scaffold.sh check` fails | a generated file was edited or a fill marker remains | run `./scaffold.sh check --strict` for detail |
+| `<file>.new` after upgrade | a local edit and a template change touched the same lines | diff the two files and merge by hand |
+| upgrade merged unexpectedly | the baseline is stale (clone without `.harness/baseline/`) | re-run with `--force` after reviewing, or merge the `.new` |
 | `check-layout.py` fails | the AGENTS.md or .agents conventions are violated | the message names the file and the rule |
 | The agent keeps re-reading the same file | state is not written down | update `.harness/progress.md` and handoff |
 | The agent claims done without proof | gate was bypassed | never accept a status edit; re-run the gate |

@@ -304,6 +304,45 @@ else
 fi
 rm -rf "$OUT"
 
+echo "== upgrade three-way merge =="
+DIR="$(fresh_copy)"
+OUT="$(mktemp -d)"
+( cd "$DIR" && ./scaffold.sh init --target "$OUT" --name merge-proj >/dev/null 2>&1 )
+printf '\n## Local note\n\nkeep me\n' >> "$OUT/docs/runbook.md"
+python3 - "$DIR" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]) / "templates/docs/runbook.md"
+p.write_text(p.read_text().replace("# Runbook", "# Runbook (template v2)", 1))
+PY
+( cd "$DIR" && ./scaffold.sh upgrade --target "$OUT" >/dev/null 2>&1 ) || true
+if grep -q "Local note" "$OUT/docs/runbook.md" && grep -q "template v2" "$OUT/docs/runbook.md" \
+   && [ ! -f "$OUT/docs/runbook.md.new" ]; then
+  ok "non-overlapping local and template edits merge in place"
+else
+  bad "clean three-way merge failed"
+fi
+python3 - "$OUT" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]) / "docs/runbook.md"
+p.write_text(p.read_text().replace("# Runbook (template v2)", "# My runbook"))
+PY
+python3 - "$DIR" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]) / "templates/docs/runbook.md"
+p.write_text(p.read_text().replace("# Runbook (template v2)", "# Runbook (template v3)"))
+PY
+( cd "$DIR" && ./scaffold.sh upgrade --target "$OUT" >/dev/null 2>&1 ) || true
+if grep -q "# My runbook" "$OUT/docs/runbook.md" && [ -f "$OUT/docs/runbook.md.new" ]; then
+  ok "a conflicting edit is kept and the new content goes to .new"
+else
+  bad "conflict handling is wrong"
+fi
+BEFORE="$(sha256sum "$OUT/docs/runbook.md" | cut -d' ' -f1)"
+( cd "$DIR" && ./scaffold.sh upgrade --target "$OUT" --dry-run >/dev/null 2>&1 ) || true
+AFTER="$(sha256sum "$OUT/docs/runbook.md" | cut -d' ' -f1)"
+if [ "$BEFORE" = "$AFTER" ]; then ok "upgrade --dry-run writes nothing"; else bad "dry-run modified a file"; fi
+rm -rf "$DIR" "$OUT"
+
 echo "== wiring =="
 DIR="$(fresh_copy)"
 expect "wiring refuses to emit inside the template repository" fail "$DIR" ./scripts/wiring.sh --emit claude-code

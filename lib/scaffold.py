@@ -25,14 +25,16 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as render_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "templates")
-TEMPLATE_VERSION = "3.3.0"
+TEMPLATE_VERSION = "3.4.0"
 STANDARD = "AGENTS.md + .agents (Agent Skills)"
 
 
@@ -42,6 +44,44 @@ def sha256_of(path):
         for chunk in iter(lambda: handle.read(65536), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def baseline_path(target, relative):
+    return os.path.join(target, ".harness", "baseline", relative)
+
+
+def save_baseline(target, relative, payload, enabled=True):
+    """Remember what the template last rendered, for the next three-way merge."""
+    if not enabled:
+        return
+    path = baseline_path(target, relative)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    if isinstance(payload, bytes):
+        with open(path, "wb") as handle:
+            handle.write(payload)
+    else:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+
+
+def render_entry(entry, values):
+    """Render one plan entry to text or bytes, failing loudly on unknown placeholders."""
+    source = os.path.join(ROOT, entry["source"])
+    if not os.path.exists(source):
+        sys.exit("missing template source: " + entry["source"])
+    renderable = entry.get("template") or entry["source"].endswith(
+        (".tmpl", ".md", ".json", ".sh", ".py", ".yml", ".yaml", ".txt")
+    )
+    text = entry.get("override_text")
+    if text is None and renderable:
+        try:
+            text = render_mod.render(render_mod.read_template(source), values)
+        except render_mod.RenderError as error:
+            sys.exit("render failed for " + entry["source"] + ": " + str(error))
+    if text is None:
+        with open(source, "rb") as handle:
+            return handle.read()
+    return text
 
 
 def read_json(path, default=None):
@@ -214,28 +254,20 @@ def build_plan(answers):
     return plan
 
 
-def materialise(plan, target, values, force=False):
+def materialise(plan, target, values, force=False, record_baseline=True, skip=None):
     manifest_path = os.path.join(target, ".harness", "manifest.json")
     first_run = not os.path.exists(manifest_path)
     previous = read_json(manifest_path, {}) or {}
     previous_files = previous.get("files", {})
     conflicts, written = [], []
 
+    skip = skip or set()
     for entry in plan:
+        if entry["target"] in skip:
+            continue
         destination = os.path.join(target, entry["target"])
-        source = os.path.join(ROOT, entry["source"])
-        if not os.path.exists(source):
-            sys.exit("missing template source: " + entry["source"])
-
-        renderable = entry.get("template") or entry["source"].endswith(
-            (".tmpl", ".md", ".json", ".sh", ".py", ".yml", ".yaml", ".txt")
-        )
-        text = entry.get("override_text")
-        if text is None and renderable:
-            try:
-                text = render_mod.render(render_mod.read_template(source), values)
-            except render_mod.RenderError as error:
-                sys.exit("render failed for " + entry["source"] + ": " + str(error))
+        payload = render_entry(entry, values)
+        text = payload if isinstance(payload, str) else None
 
         exists = os.path.exists(destination)
         recorded = previous_files.get(entry["target"])
@@ -250,8 +282,6 @@ def materialise(plan, target, values, force=False):
 
         os.makedirs(os.path.dirname(destination) or ".", exist_ok=True)
         if text is None:
-            with open(source, "rb") as handle:
-                payload = handle.read()
             with open(destination, "wb") as handle:
                 handle.write(payload)
         else:
@@ -259,6 +289,8 @@ def materialise(plan, target, values, force=False):
                 handle.write(text)
         if destination.endswith((".sh", ".py")):
             os.chmod(destination, 0o755)
+        if entry["class"] == "managed":
+            save_baseline(target, entry["target"], payload, record_baseline)
         written.append(entry["target"])
 
     planned = {entry["target"] for entry in plan}
@@ -432,6 +464,68 @@ def prune_orphans(target, plan, previous_files):
     return removed
 
 
+def write_conflict(destination, payload):
+    conflict = destination + ".new"
+    if isinstance(payload, bytes):
+        payload = payload.decode("utf-8", "replace")
+    with open(conflict, "w", encoding="utf-8") as handle:
+        handle.write(payload)
+    return conflict
+
+
+def merge_managed(target, plan, previous_files, values, dry_run=False):
+    """Three-way merge of locally edited managed files against the new template.
+
+    base   = what the template rendered last time (.harness/baseline)
+    ours   = the file on disk, which may carry local edits
+    theirs = the newly rendered template
+
+    A clean merge is written in place. A conflicting one leaves the file alone and
+    writes <file>.new, because losing a local edit silently is worse than a merge
+    the human has to resolve.
+    """
+    merged, conflicted = [], []
+    for entry in plan:
+        if entry.get("class") != "managed":
+            continue
+        destination = os.path.join(target, entry["target"])
+        recorded = previous_files.get(entry["target"])
+        if recorded is None or not os.path.exists(destination):
+            continue
+        if recorded.get("sha256") == sha256_of(destination):
+            continue  # untouched: materialise replaces it with the new render
+
+        payload = render_entry(entry, values)
+        base = baseline_path(target, entry["target"])
+        if not os.path.exists(base) or isinstance(payload, bytes):
+            if not dry_run:
+                write_conflict(destination, payload)
+            conflicted.append(entry["target"] + " (no baseline)" if not os.path.exists(base) else entry["target"])
+            continue
+
+        with tempfile.TemporaryDirectory() as scratch:
+            theirs = os.path.join(scratch, "theirs")
+            with open(theirs, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+            result = subprocess.run(
+                ["git", "merge-file", "-p", destination, base, theirs],
+                capture_output=True, text=True,
+            )
+        if result.returncode == 0:
+            if not dry_run:
+                with open(destination, "w", encoding="utf-8") as handle:
+                    handle.write(result.stdout)
+                if destination.endswith((".sh", ".py")):
+                    os.chmod(destination, 0o755)
+                save_baseline(target, entry["target"], payload, True)
+            merged.append(entry["target"])
+        else:
+            if not dry_run:
+                write_conflict(destination, payload)
+            conflicted.append(entry["target"])
+    return merged, conflicted
+
+
 def cmd_upgrade(args):
     target = os.path.abspath(args.target or ".")
     manifest = read_json(os.path.join(target, ".harness", "manifest.json"), None)
@@ -442,13 +536,32 @@ def cmd_upgrade(args):
     answers, plan = scaffold(target, manifest.get("answers", {}).get("project"),
                              manifest.get("answers", {}).get("stack"), force=args.force,
                              context_strategy=strategy)
-    removed = prune_orphans(target, plan, read_json(os.path.join(target, ".harness", "manifest.json"), {}).get("files", {}))
-    written, conflicts = materialise(plan, target, answers, force=args.force)
+    previous_files = read_json(os.path.join(target, ".harness", "manifest.json"), {}).get("files", {})
+    merged, conflicted = [], []
+    if not args.force:
+        merged, conflicted = merge_managed(target, plan, previous_files, answers, dry_run=args.dry_run)
+
+    if args.dry_run:
+        print("dry-run: " + str(len(merged)) + " file(s) would merge, " + str(len(conflicted)) + " conflict(s)")
+        for item in merged:
+            print("  merge    " + item)
+        for item in conflicted:
+            print("  conflict " + item + " -> .new")
+        return 0
+
+    skip = set(merged) | {item.split(" (no baseline)")[0] for item in conflicted}
+    removed = prune_orphans(target, plan, previous_files)
+    written, conflicts = materialise(plan, target, answers, force=args.force, skip=skip)
     print("upgraded " + str(len(written)) + " files to template " + TEMPLATE_VERSION)
+    if merged:
+        print("merged " + str(len(merged)) + " locally edited file(s): " + ", ".join(sorted(merged)))
+    if conflicted:
+        print("left " + str(len(conflicted)) + " conflict(s) untouched, new content in <file>.new: "
+              + ", ".join(sorted(conflicted)))
     if removed:
         print("pruned " + str(len(removed)) + " retired artifact(s): " + ", ".join(sorted(removed)))
     if conflicts:
-        print("skipped locally edited files (use --force to overwrite): " + ", ".join(conflicts))
+        print("skipped files with no recorded baseline (use --force to overwrite): " + ", ".join(conflicts))
     return 0
 
 
@@ -474,6 +587,7 @@ def main():
     upgrade = sub.add_parser("upgrade")
     upgrade.add_argument("--target", default=".")
     upgrade.add_argument("--force", action="store_true")
+    upgrade.add_argument("--dry-run", action="store_true")
     upgrade.set_defaults(func=cmd_upgrade)
 
     check = sub.add_parser("check")

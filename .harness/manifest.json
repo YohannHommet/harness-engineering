@@ -1,5 +1,5 @@
 {
-  "template_version": "3.2.1",
+  "template_version": "3.4.0",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -33,7 +33,7 @@
     },
     "docs/runbook.md": {
       "class": "managed",
-      "sha256": "a251cec8bf4b5fe7fac446ffd7f8707a16b2231f12724a39421ab08ea04cb6fc",
+      "sha256": "11a6f0e38c0940794972674123e08a1b023d2c0162218ba9de98ba9c38c6339f",
       "template": "templates/docs/runbook.md"
     },
     "docs/failure-log.md": {
@@ -68,7 +68,7 @@
     },
     ".harness/features.json": {
       "class": "seed",
-      "sha256": "c6a01426efe8011d5bf9d50ae90eaa8fbcc106863a9924fe818b521ca3bd6212",
+      "sha256": "81ae1d60e4693ca59b82b1045a49ecd0c46d96494dc7c89ee8624cb238bc5bb3",
       "template": "templates/state/features.json.tmpl"
     },
     ".harness/progress.md": {
@@ -83,7 +83,7 @@
     },
     ".harness/decisions.md": {
       "class": "seed",
-      "sha256": "a6067d8833724be44cbbe753dceaa1729344be01e88bb41446f5e279edd4bffb",
+      "sha256": "4386c45b24bd242012fd8b11bbc1ca57297bd760d485f112a981f7d7954dcb95",
       "template": "templates/state/decisions.md"
     },
     ".harness/quality.md": {
@@ -113,12 +113,12 @@
     },
     "README.md": {
       "class": "seed",
-      "sha256": "d83992905cdf6468dc8fb70bce26eb791d75d8d7fcc3dcc16eeb366db937056a",
+      "sha256": "95dab75611a3aacedcf72e24197eb3c423afe86c5cd00759fd036897d196bc61",
       "template": "templates/README.md.tmpl"
     },
     ".github/workflows/harness.yml": {
       "class": "managed",
-      "sha256": "f11faf6eaf0dd9d2e250815b88dc24d05308bfe27a3afcff6aea7c36da175623",
+      "sha256": "08f18a1051552c4ed8e77f576a47fbd694530476da1f42bd79f59bb6a3e4b10f",
       "template": "templates/ci/harness.yml"
     },
     ".harness/trace/.gitkeep": {
@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "57e49251af8391e9671ce71b2ba11ed367739d2905ff5555257be7fd900cebf6",
+      "sha256": "82a3b65434b20bf230e654d7032879d0865851d901d55e2e4c94c5866af4b68a",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

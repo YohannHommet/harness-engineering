@@ -138,3 +138,16 @@ does not see them will spend an hour re-deciding.
 - **Constraint created:** template defaults for these files never propagate after creation; changes
   must be documented in the changelog and applied by hand.
 
+## D-014: Upgrade merges, it never guesses
+
+- **Date:** 2026-11-30
+- **Decision:** `upgrade` three-way merges managed files using `.harness/baseline/` as the base. A
+  clean merge is written in place; a conflict leaves the user's file untouched and writes
+  `<file>.new`. `--force` overwrites and `--dry-run` previews.
+- **Why:** before this, any locally edited managed file was silently skipped, so an upgraded project
+  kept stale harness files and `upgrade` stopped being useful after the first edit.
+- **Rejected alternative:** in-place conflict markers. They break the project silently when the host
+  parses the file, and the user may never notice.
+- **Constraint created:** the baseline is local (gitignored), so a fresh clone cannot merge until it
+  has been upgraded once; the runbook says so.
+

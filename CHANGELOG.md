@@ -4,6 +4,20 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.4.0] - 2026-11-30
+
+### Added
+
+- `scaffold.sh upgrade` performs a real **three-way merge** for locally edited managed files:
+  base is the last render (`.harness/baseline/`), ours is the file on disk, theirs is the new
+  render. A clean merge is written in place; a conflict leaves the file untouched and writes
+  `<file>.new`, because silently dropping a local edit is worse than asking a human.
+- `scaffold.sh upgrade --dry-run` lists what would merge or conflict without writing anything.
+
+### Changed
+
+- `--force` keeps its single meaning (overwrite) and now skips the merge entirely.
+
 ## [3.3.0] - 2026-11-30
 
 ### Added
