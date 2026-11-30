@@ -103,6 +103,13 @@ else
   bad "scripts/check-layout.py is missing or not executable"; CRIT=$((CRIT + 1))
 fi
 if [ -x scaffold.sh ] && [ -d templates ]; then
+CODE_VERSION="$(grep -oE 'TEMPLATE_VERSION = "[0-9]+\.[0-9]+\.[0-9]+"' lib/scaffold.py 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)"
+LOG_VERSION="$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)"
+if [ -z "$CODE_VERSION" ]; then
+  ok "version check skipped (no template library in this project)"
+else
+  crit "template version matches the latest changelog entry" "align TEMPLATE_VERSION in lib/scaffold.py with CHANGELOG.md" "$( [ -n "$LOG_VERSION" ] && [ "$LOG_VERSION" = "$CODE_VERSION" ] && echo 1 || echo 0 )"
+fi
   if ./scaffold.sh self --check >/dev/null 2>&1; then ok "template instance matches the templates (no drift)"; else bad "template instance drifted from templates"; info "run: ./scaffold.sh self"; CRIT=$((CRIT + 1)); fi
 else
   info "scaffold.sh not present: this is a derived project, drift check not applicable"

@@ -4,6 +4,20 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.7.1] - 2026-11-30
+
+### Added
+
+- docs/ablations/README.md: what a mechanical ablation can and cannot measure, plus the protocol for
+  a behavioural one.
+
+### Fixed
+
+- The runbook command table was missing the metrics, consolidation, ledger and ablation commands; the
+  rows existed only in the generated instance, so rendering dropped them.
+- The template version now has to match the latest changelog entry, and the audit fails otherwise.
+  It caught this release immediately.
+
 ## [3.7.0] - 2026-11-30
 
 ### Added
