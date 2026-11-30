@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +38,9 @@ LEDGER = os.path.join(ROOT, ".harness", "reviews.json")
 BACKTICK_PATH = re.compile(r"`([A-Za-z0-9_./-]+)`")
 DECISION = re.compile(r"^## (D-[0-9]+): (.+)$")
 DUE_EVERY_EVENTS = 20
+# Paths that are local by design: absent in a clone, never a stale pointer.
+LOCAL_PREFIXES = (".harness/baseline", ".harness/trace", ".harness/wiring",
+                  ".harness/loop-state.json", ".harness/resume-prompt.md")
 
 
 def now():
@@ -72,10 +76,21 @@ def decisions():
     return out
 
 
+def is_local_only(candidate):
+    if candidate.startswith(LOCAL_PREFIXES):
+        return True
+    try:
+        result = subprocess.run(["git", "check-ignore", "-q", candidate], cwd=ROOT,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return result.returncode == 0
+    except OSError:
+        return False
+
+
 def stale_paths(decision):
     missing = []
     for candidate in BACKTICK_PATH.findall(decision["body"]):
-        if "/" not in candidate:
+        if "/" not in candidate or is_local_only(candidate):
             continue
         if not os.path.exists(os.path.join(ROOT, candidate)):
             missing.append(candidate)

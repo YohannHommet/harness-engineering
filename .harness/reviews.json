@@ -1,7 +1,7 @@
 {
   "last_run": {
-    "events": 8,
-    "ts": "2026-11-30T21:46:28Z"
+    "events": 9,
+    "ts": "2026-11-30T21:47:30Z"
   },
   "proposals": {
     "02595ee59b": {
@@ -10,7 +10,7 @@
       "decided_at": "2026-11-30T21:45:16Z",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "rule_gap",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:47:30Z",
       "observation": "2 logged failure(s) attributed to 00-verification.md",
       "proposal": "Add one imperative bullet to .agents/rules/00-verification.md that makes this failure mechanically visible, or add a check.",
       "status": "accepted"
@@ -20,7 +20,7 @@
       "confidence": "medium",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "metric_signal",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:47:30Z",
       "observation": "most logged failures are guidance gaps: add a rule instead of retrying",
       "proposal": "Act on it with the smallest change: a rule, a gate, or a scope split.",
       "status": "open"
@@ -30,7 +30,7 @@
       "confidence": "low",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "ablation_candidate",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:46:50Z",
       "observation": "30-safety.md was never cited in 5 logged failure(s)",
       "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
       "status": "open"
@@ -40,7 +40,7 @@
       "confidence": "low",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "ablation_candidate",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:46:50Z",
       "observation": "20-context.md was never cited in 5 logged failure(s)",
       "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
       "status": "open"
@@ -50,8 +50,18 @@
       "confidence": "low",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "ablation_candidate",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:46:50Z",
       "observation": "50-repository.md was never cited in 5 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
+      "status": "open"
+    },
+    "73993e662c": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:47:30Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:47:30Z",
+      "observation": "50-repository.md was never cited in 6 logged failure(s)",
       "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
       "status": "open"
     },
@@ -60,7 +70,7 @@
       "confidence": "medium",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "metric_signal",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:47:30Z",
       "observation": "enough failures logged to consider a rule: run the consolidation pass",
       "proposal": "Act on it with the smallest change: a rule, a gate, or a scope split.",
       "status": "open"
@@ -70,8 +80,18 @@
       "confidence": "low",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "ablation_candidate",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:46:50Z",
       "observation": "10-scope.md was never cited in 5 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
+      "status": "open"
+    },
+    "c0d61fa1c5": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:47:30Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:47:30Z",
+      "observation": "10-scope.md was never cited in 6 logged failure(s)",
       "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
       "status": "open"
     },
@@ -80,9 +100,29 @@
       "confidence": "low",
       "first_seen": "2026-11-30T21:45:16Z",
       "kind": "duplicate_knowledge",
-      "last_seen": "2026-11-30T21:46:28Z",
+      "last_seen": "2026-11-30T21:47:30Z",
       "observation": "the same sentence appears in docs/harness-briefing.md, docs/harness.md",
       "proposal": "Keep one copy in the narrowest document that applies; delete the others.",
+      "status": "open"
+    },
+    "d91ad34df4": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:47:30Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:47:30Z",
+      "observation": "20-context.md was never cited in 6 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
+      "status": "open"
+    },
+    "e9fdacb80e": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:47:30Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:47:30Z",
+      "observation": "30-safety.md was never cited in 6 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
       "status": "open"
     }
   },

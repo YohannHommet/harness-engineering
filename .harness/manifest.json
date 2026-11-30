@@ -1,5 +1,5 @@
 {
-  "template_version": "3.6.0",
+  "template_version": "3.6.1",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -38,7 +38,7 @@
     },
     "docs/failure-log.md": {
       "class": "seed",
-      "sha256": "7ee6f7e888a1e701ae3877188f3b6fdbb1a559396deaa446ee2da6b672f7caf0",
+      "sha256": "19238a8b55d275d4fe66170f440f52b7e0edf84fe70b3787ff1c57a58f4df623",
       "template": "templates/docs/failure-log.md"
     },
     "docs/exec-plans/TEMPLATE.md": {
@@ -68,7 +68,7 @@
     },
     ".harness/features.json": {
       "class": "seed",
-      "sha256": "72fd8aeb1ee4aa24974f902f7c50ced25a73601343278207ca2cac5596fc8638",
+      "sha256": "feda5ab435fec2728b710f087cd027d3cc32c8a234dd3768e0a884449cbc1e55",
       "template": "templates/state/features.json.tmpl"
     },
     ".harness/progress.md": {
@@ -113,7 +113,7 @@
     },
     "README.md": {
       "class": "seed",
-      "sha256": "95dab75611a3aacedcf72e24197eb3c423afe86c5cd00759fd036897d196bc61",
+      "sha256": "a0cff3a95744ba33603285340d969ce49091f0bde6d30e8d77e31bb3b283b47d",
       "template": "templates/README.md.tmpl"
     },
     ".github/workflows/harness.yml": {
@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "a0d82ac667212c30006d01c2b98bd21bef44979deae611a4e91a4b1e1fd7376d",
+      "sha256": "cf9d53ddc8751718b61d0630eb11ee5ebcd05f2b4b09b24999fda9591bd5e64f",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

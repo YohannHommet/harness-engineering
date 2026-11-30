@@ -4,6 +4,14 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.6.1] - 2026-11-30
+
+### Fixed
+
+- The consolidation pass reported gitignored paths (for example `.harness/baseline/`, absent from a
+  clone) as stale decisions. Local-by-design prefixes and anything `git check-ignore` matches are
+  skipped. Found by running the pass on a fresh clone of the public repository.
+
 ## [3.6.0] - 2026-11-30
 
 ### Added

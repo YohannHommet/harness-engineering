@@ -270,6 +270,13 @@ if [ -n "$PID" ]; then
 else
   bad "no proposal id to accept"
 fi
+rm -rf "$DIR/.harness/baseline"
+REVIEW="$( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py 2>/dev/null || true )"
+if printf '%s' "$REVIEW" | grep -q "stale_decision.*baseline"; then
+  bad "a gitignored path is reported as a stale decision"
+else
+  ok "gitignored paths are not reported as stale decisions"
+fi
 DUE="$( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py --if-due --every 20 2>/dev/null || true )"
 if printf '%s' "$DUE" | grep -q "not due"; then ok "consolidation can wait until enough events arrive"; else bad "due detection failed"; fi
 rm -rf "$DIR"

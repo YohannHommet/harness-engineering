@@ -80,3 +80,18 @@ Do not delete entries. A failure that disappears from the log reappears in produ
 - **Expected:** this is the intended design (a command is claimed only when its evidence exists).
 - **Subsystem:** environment.
 - **Disposition:** documented, not fixed. Commands are a seed file now, so editing them is safe.
+
+### 2026-11-30 - Consolidation reported a gitignored path as a stale decision
+
+<!-- meta: {"date": "2026-11-30", "subsystem": "feedback", "rule_gap": false} -->
+
+- **What happened:** on a fresh public clone, the consolidation pass proposed superseding D-014
+  because it references `.harness/baseline/`, a directory that is gitignored and therefore absent
+  from a clone.
+- **Expected:** a path that is local by design is not a stale pointer.
+- **Subsystem:** feedback.
+- **Root cause:** the stale-decision heuristic only checked filesystem existence.
+- **Fix:** paths matching known local prefixes, or ignored by `git check-ignore`, are skipped.
+- **Verified:** self-test "gitignored paths are not reported as stale decisions"; the clone no longer
+  produces the proposal.
+
