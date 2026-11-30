@@ -152,6 +152,13 @@ backpressure, Manus on context engineering, and the AGENTS.md and Agent Skills d
 a number is a practitioner heuristic rather than a published measurement, this repository says so
 in place.
 
+## Status and feedback
+
+Version 3.3.0, template flag enabled. The harness is verified by 52 self-tests, an audit, a replayable
+eval and a published internal review in `docs/reviews/`. What is still missing is evidence from real
+projects: if you run it, open an **Independent review** issue with the grid and the commands you used.
+Disagreement with evidence is the most useful contribution this repository can receive.
+
 ## License
 
 MIT.

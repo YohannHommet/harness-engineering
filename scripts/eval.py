@@ -87,8 +87,12 @@ def grade_case(case, trace):
     return (not failures), failures
 
 
-def run_cases(cases_path, trace_path):
+def run_cases(cases_path, trace_path, case_id=None):
     cases = load_jsonl(cases_path)
+    if case_id:
+        cases = [case for case in cases if case["id"] == case_id]
+        if not cases:
+            sys.exit("unknown case id " + case_id)
     trace = load_jsonl(trace_path)
     failed = 0
     for case in cases:
@@ -159,6 +163,7 @@ def selftest():
 def main():
     parser = argparse.ArgumentParser(description="Deterministic eval grader")
     parser.add_argument("--cases", default="evals/cases.jsonl")
+    parser.add_argument("--case", default="", help="grade only this case id")
     parser.add_argument("--trace")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
@@ -167,7 +172,7 @@ def main():
         return selftest()
     if not args.trace:
         parser.error("--trace is required (or use --selftest)")
-    return run_cases(args.cases, args.trace)
+    return run_cases(args.cases, args.trace, args.case or None)
 
 
 if __name__ == "__main__":

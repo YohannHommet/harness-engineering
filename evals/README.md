@@ -52,6 +52,29 @@ distinguish what was claimed from what was executed.
 The grader reports per-case pass/fail with the reason, and exits non-zero if any case fails.
 `--selftest` runs the bundled fixtures and proves the grader itself can fail.
 
+## Recording a real trace
+
+Do not hand-write traces you intend to trust. Run the session through the recorder, which
+executes the command and logs the exit code it actually got:
+
+```bash
+./scripts/trace.py run --trace evals/traces/session-001.jsonl -- ./scripts/verify.sh
+./scripts/trace.py run --trace evals/traces/session-001.jsonl -- ./scripts/gate.sh pass F-001 -- "npm test"
+./scripts/trace.py claim --trace evals/traces/session-001.jsonl -- "F-001 is passing with recorded evidence"
+```
+
+A runtime with its own logging can emit the same two event shapes instead.
+
+## Replay in CI
+
+```bash
+./scripts/eval-replay.sh
+```
+
+It grades one honest trace (must pass) and one lying trace (must be rejected). A project without a
+recorded trace gets a skip, not a failure. The repository ships
+`evals/traces/session-003.jsonl`, recorded during a real session, as the reference fixture.
+
 ## The baseline rule
 
 Before trusting a harness change, run the same cases against the harness as it was. A change

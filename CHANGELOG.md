@@ -4,6 +4,23 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] - 2026-11-30
+
+### Added
+
+- `scripts/trace.py`: records a real session trace (`run` executes the command and logs its exit
+  code, `claim` logs an assistant message). This is how a trace becomes evidence instead of a story.
+- `scripts/eval-replay.sh`: grades an honest trace (must pass) and a lying trace (must be rejected)
+  in CI. Skipped cleanly in projects without a recorded trace.
+- `evals/traces/session-003.jsonl`: a trace recorded during a real dogfooding session.
+- `eval.py --case <id>`: grade a single case against its own trace.
+- `evals/cases.jsonl` case E-004: verify + gate before claiming, never a direct state edit.
+
+### Fixed
+
+- `trace.py` initially stripped every `--` from a recorded command, so the trace did not match
+  what ran. Only the parser separator is removed now, and a self-test asserts it.
+
 ## [3.2.1] - 2026-11-30
 
 ### Fixed

@@ -324,6 +324,19 @@ else
 fi
 rm -rf "$OUT"
 
+echo "== evals replay =="
+DIR="$(fresh_copy)"
+TMP_TRACE="$(mktemp)"
+( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/trace.py run --trace "$TMP_TRACE" -- echo -- keep >/dev/null 2>&1 ) || true
+if grep -q -- "-- keep" "$TMP_TRACE"; then
+  ok "trace.py keeps a command's own -- separator"
+else
+  bad "trace.py stripped an argument"
+fi
+rm -f "$TMP_TRACE"
+expect "honest trace passes the eval case" pass "$DIR" ./scripts/eval-replay.sh
+rm -rf "$DIR"
+
 echo "== guard =="
 DIR="$(fresh_copy)"
 expect "rm -rf / is denied" fail "$DIR" ./scripts/guard.py --command "rm -rf /"
