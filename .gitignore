@@ -2,6 +2,8 @@
 .harness/trace/*.log
 .harness/trace/.last-*.log
 .harness/trace/.*
+!.harness/trace/.gitkeep
+!.harness/audit/.gitkeep
 .harness/loop-state.json
 .harness/STOP
 .harness/wiring/
