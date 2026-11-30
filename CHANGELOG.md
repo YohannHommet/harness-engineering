@@ -13,6 +13,7 @@ All notable changes to this template are recorded here. The format follows
   render. A clean merge is written in place; a conflict leaves the file untouched and writes
   `<file>.new`, because silently dropping a local edit is worse than asking a human.
 - `scaffold.sh upgrade --dry-run` lists what would merge or conflict without writing anything.
+- `scaffold.sh check` reports unresolved `<file>.new` conflicts instead of leaving them invisible.
 
 ### Changed
 

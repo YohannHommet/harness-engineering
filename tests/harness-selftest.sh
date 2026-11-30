@@ -337,6 +337,12 @@ if grep -q "# My runbook" "$OUT/docs/runbook.md" && [ -f "$OUT/docs/runbook.md.n
 else
   bad "conflict handling is wrong"
 fi
+CHECK_OUT="$( cd "$DIR" && ./scaffold.sh check --target "$OUT" 2>&1 || true )"
+if printf '%s' "$CHECK_OUT" | grep -q "unresolved merge conflict"; then
+  ok "check reports the unresolved .new conflict"
+else
+  bad "check hides an unresolved merge conflict"
+fi
 BEFORE="$(sha256sum "$OUT/docs/runbook.md" | cut -d' ' -f1)"
 ( cd "$DIR" && ./scaffold.sh upgrade --target "$OUT" --dry-run >/dev/null 2>&1 ) || true
 AFTER="$(sha256sum "$OUT/docs/runbook.md" | cut -d' ' -f1)"

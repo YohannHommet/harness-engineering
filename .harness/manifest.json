@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "82a3b65434b20bf230e654d7032879d0865851d901d55e2e4c94c5866af4b68a",
+      "sha256": "9c70e256e88f7d2fd9c1e19c3cdc81c60d2e306abc1a45a8212723541af77a75",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

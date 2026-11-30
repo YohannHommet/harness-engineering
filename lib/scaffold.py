@@ -415,6 +415,13 @@ def cmd_check(args):
             with open(destination, "r", encoding="utf-8", errors="replace") as handle:
                 for marker in render_mod.unresolved_markers(handle.read()):
                     markers.append(relative + ": " + marker)
+    for dirpath, dirnames, filenames in os.walk(target):
+        dirnames[:] = [d for d in dirnames if d not in {".git", "node_modules", "__pycache__", ".harness"}]
+        for name in filenames:
+            if name.endswith(".new"):
+                markers.append("unresolved merge conflict: "
+                               + os.path.relpath(os.path.join(dirpath, name), target))
+
     for problem in problems:
         print("FAIL " + problem)
     for marker in markers:
