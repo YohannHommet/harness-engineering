@@ -11,8 +11,8 @@
 | Axis | Question | 3.1.0 | 3.2.0 |
 | --- | --- | --- | --- |
 | **Neutrality** | Does the repository ship any vendor configuration? | **FAIL** — `.claude/settings.json` was written into the root by `wiring.sh` | PASS — no runtime file is shipped; fragments are local and gitignored |
-| **Enforcement** | Is the 40/55 context policy actually blocking? | **FAIL** — `run.py` called `sense.sh --check`, a flag that did not exist; the command ran at 90% usage | PASS — `--check` implemented on the environment contract; `run.py` refuses at the alert |
-| **Testability** | Does every gate prove it can fail? | **FAIL** — the two new scripts had no self-test | PASS — self-test 47 checks, including "guard refuses at the alert" and "self never prunes" |
+| **Enforcement** | Is the 40/55 context policy actually blocking? | **FAIL** — `run.py` called `sense.sh --check`, a flag that did not exist; the command still ran with the context threshold exceeded | PASS — `--check` implemented on the environment contract; `run.py` refuses at the alert |
+| **Testability** | Does every gate prove it can fail? | **FAIL** — the two new scripts had no self-test | PASS — the self-test suite, including "guard refuses at the alert" and "self never prunes" |
 | **Lifecycle** | Can retired artifacts be removed safely? | **RISK** — prune duplicated and applied to every render, including `self` | PASS — `prune_orphans` is single, upgrade-only, tested both ways |
 | **Honesty** | Is the stated version the shipped version? | **FAIL** — "3.2.0 ready" was claimed with `TEMPLATE_VERSION = 3.1.0` and no changelog entry | PASS — version, changelog, manifest and decisions agree |
 
@@ -51,7 +51,7 @@
 ## Reproduce the review
 
 ```bash
-./tests/harness-selftest.sh                                  # 47 checks
+./tests/harness-selftest.sh                                  # full suite
 HARNESS_CONTEXT_USED=600000 ./scripts/sense.sh --check       # exit 1
 HARNESS_CONTEXT_USED=600000 ./scripts/run.py -- echo no      # exit 2, "no" not printed
 ./scripts/wiring.sh --emit claude-code                       # exit 1 inside the template

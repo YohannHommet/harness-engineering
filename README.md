@@ -110,7 +110,7 @@ the thresholds, so they are executable rather than advisory.
 
 Sensor cadence is separate: `profile: full` runs every sensor after each change, `profile: gate`
 runs them at acceptance only. Harness value is not monotonic in model strength, so this is a
-measured choice, not a default.
+deliberate per-project choice, not a default.
 
 ## How the template stays honest
 
@@ -158,10 +158,10 @@ in place.
 
 ## Status and feedback
 
-Version 3.4.0, template flag enabled. The harness is verified by 55 self-tests, an audit, a replayable
-eval and a published internal review in `docs/reviews/`. What is still missing is evidence from real
-projects: if you run it, open an **Independent review** issue with the grid and the commands you used.
-Disagreement with evidence is the most useful contribution this repository can receive.
+Template flag enabled. The harness is verified by its self-test suite, an audit, a replayable eval
+and a dated review in `docs/reviews/`. What is still missing is evidence from real projects: if you
+run it, open an **Independent review** issue with the grid and the commands you used. Disagreement
+with evidence is the most useful contribution this repository can receive.
 
 ## License
 

@@ -44,9 +44,8 @@ does not see them will spend an hour re-deciding.
 ## D-005: Sensors are profile-driven, the gate never is
 
 - **Decision:** `.harness/config.json` `profile: full | gate` controls when sensors run.
-- **Why:** harness value is not monotonic in model capability. A measured case shows a
-  cost-optimized model improving 3/10 to 10/10 with a full harness while a frontier model scored
-  10/10 either way at roughly seven times the cost.
+- **Why:** harness value is not monotonic in model capability: strong models can pay more for
+  sensors than the sensors return, while weaker models benefit more from them.
 - **Rejected alternative:** one fixed cadence, wrong for half the projects either way.
 - **Constraint created:** the independent gate is mandatory at every profile.
 ## D-006: Context policy is percentage-based, and reset is the default

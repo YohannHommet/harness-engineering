@@ -39,8 +39,8 @@ Do not delete entries. A failure that disappears from the log reappears in produ
 
 <!-- meta: {"date": "2026-11-30", "subsystem": "feedback", "rule_gap": true, "rule": "00-verification.md"} -->
 
-- **What happened:** `gate.sh pass F-001` recorded commit `1d992ce`, which was the scaffold commit,
-  not the code being verified; the implementation was still uncommitted.
+- **What happened:** `gate.sh pass` recorded the scaffold commit, not the code being verified; the
+  implementation was still uncommitted.
 - **Expected:** the evidence should say which tree it actually verified.
 - **Subsystem:** feedback.
 - **Root cause:** the gate runs before the commit by design, and the note field did not record that.
@@ -53,7 +53,7 @@ Do not delete entries. A failure that disappears from the log reappears in produ
 <!-- meta: {"date": "2026-11-30", "subsystem": "feedback", "rule_gap": true, "rule": "00-verification.md"} -->
 
 - **What happened:** on a fresh scaffold, `closeout.sh` reported "progress.md has an entry from
-  today" although the Session 001 block was the untouched placeholder.
+  today" although the placeholder session block was untouched.
 - **Expected:** an entry counts only when Completed or Verification run has content.
 - **Subsystem:** feedback.
 - **Root cause:** the check only grepped for today's date.
@@ -94,4 +94,3 @@ Do not delete entries. A failure that disappears from the log reappears in produ
 - **Fix:** paths matching known local prefixes, or ignored by `git check-ignore`, are skipped.
 - **Verified:** self-test "gitignored paths are not reported as stale decisions"; the clone no longer
   produces the proposal.
-

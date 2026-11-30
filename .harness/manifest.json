@@ -23,7 +23,7 @@
     },
     "docs/harness.md": {
       "class": "managed",
-      "sha256": "7351966abbe60f4f2102817e698c68724dab54b0cab504cc5f409e639fbc0504",
+      "sha256": "c6b409920bfcdb37dc27ce6a772981d774857fc131f14aba5d80b257c3c5bcf9",
       "template": "templates/docs/harness.md"
     },
     "docs/glossary.md": {
@@ -33,12 +33,12 @@
     },
     "docs/runbook.md": {
       "class": "managed",
-      "sha256": "11a6f0e38c0940794972674123e08a1b023d2c0162218ba9de98ba9c38c6339f",
+      "sha256": "e032793d6524031469eaae828e9d9dce51574690bfc2ebd0bb4e519d724cad15",
       "template": "templates/docs/runbook.md"
     },
     "docs/failure-log.md": {
       "class": "seed",
-      "sha256": "19238a8b55d275d4fe66170f440f52b7e0edf84fe70b3787ff1c57a58f4df623",
+      "sha256": "042f233805a73b90e59d28c96d12a1d347fb692ca739407bb6662fa7e0b0467d",
       "template": "templates/docs/failure-log.md"
     },
     "docs/exec-plans/TEMPLATE.md": {
@@ -83,7 +83,7 @@
     },
     ".harness/decisions.md": {
       "class": "seed",
-      "sha256": "35dc6d44bde494e13e81b6d164aeae2e2ce7861f0526a19b3c1a38cd4f784b89",
+      "sha256": "aa25012d61a0f6c0cc288cb4b36eb35f2f52bc2ac40c4cfcc4ce034e618eb4d4",
       "template": "templates/state/decisions.md"
     },
     ".harness/quality.md": {
@@ -113,7 +113,7 @@
     },
     "README.md": {
       "class": "seed",
-      "sha256": "a0cff3a95744ba33603285340d969ce49091f0bde6d30e8d77e31bb3b283b47d",
+      "sha256": "6ad038dc785e9ab347ea3b86cb8252bbef6fd7aa82b4cbc35daae3e04f5d9118",
       "template": "templates/README.md.tmpl"
     },
     ".github/workflows/harness.yml": {

@@ -28,8 +28,8 @@ costs more than a missing one.
 | Symptom | Cause | Action |
 | --- | --- | --- |
 | `gate.sh pass` fails immediately | the verification command itself is red | fix the first failure, do not pass it |
-| `gate.sh check` reports E011 | a feature is passing without evidence | re-run `gate.sh pass` for it, or demote it |
-| `gate.sh check` reports E010 | two features in progress | block one, finish the other |
+| `gate.sh check` reports a feature passing without evidence | a status was flipped by hand | re-run `gate.sh pass` for it, or demote it |
+| `gate.sh check` reports two active features | two features are in progress at once | block one, finish the other |
 | `audit.sh` fails on the entry file | it grew past budget | move detail into `docs/`, leave a pointer |
 | `sense.sh` reports dead pointers | a document was renamed | fix the pointer in the same change |
 | context alert at 55% | the session is degrading | run `./scripts/resume.sh`, reset, paste the prompt |

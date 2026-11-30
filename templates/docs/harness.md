@@ -42,11 +42,10 @@ They are deliberately separate. A sensor answers "is the code good right now?". 
 - `profile: gate` runs sensors only at acceptance while keeping the independent gate. Correct
   when the model is strong enough that continuous sensors buy nothing.
 
-This exists because harness value is not monotonic in model capability. Measured on an
-acceptance-test suite, a cost-optimized model improved from 3/10 to 10/10 with a full harness,
-while a frontier model scored 10/10 with or without it and the harness cost roughly seven times
-more. What changes with model strength is *when* the sensors run, not *whether* an independent
-gate exists. Measure it for your model instead of assuming.
+This exists because harness value is not monotonic in model capability: on strong models the
+sensors can cost more than they add, while weaker models benefit more from them. What changes with
+model strength is *when* the sensors run, not *whether* an independent gate exists. Measure it for
+your model instead of assuming, and record the choice in `.harness/decisions.md`.
 
 ## The autonomy ladder
 
