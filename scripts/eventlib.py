@@ -12,7 +12,6 @@ KNOWN = {
     "feature.start", "feature.block", "feature.reopen", "feature.reset", "feature.pass",
     "gate.pass", "gate.fail", "gate.regress", "gate.regress_ok",
     "verify.run", "session.end", "upgrade.run", "merge.conflict",
-    "context.warn", "context.alert", "context.ok",
     "failure.logged",
 }
 

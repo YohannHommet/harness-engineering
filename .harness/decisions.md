@@ -186,3 +186,19 @@ does not see them will spend an hour re-deciding.
   step that makes the loop trustworthy.
 - **Constraint created:** a proposal id is content-addressed, so materially changing a proposal
   creates a new one; the old entry keeps its decision as history.
+
+## D-018: Context is a local policy, not recorded telemetry
+
+- **Date:** 2026-11-30
+- **Decision:** the harness enforces the warn/alert thresholds (exit code, resume prompt, refused
+  command) and records nothing about context usage. Context events are removed from the ledger and
+  the metrics. D-015 is superseded.
+- **Why:** usage is exported by the runtime and already visible to the user, who also owns the
+  thresholds. Recording it adds an event type and a metrics row with no decision attached, and its
+  absence would be indistinguishable from a healthy session.
+- **Rejected alternative:** keeping it as optional telemetry. Optional telemetry that is silent by
+  default still invites reading silence as health, and the enforcement path already carries the
+  signal that matters.
+- **Constraint created:** a runtime that does not export usage gets an advisory policy, stated as
+  such; nothing in the harness depends on the number.
+

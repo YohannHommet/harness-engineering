@@ -120,8 +120,6 @@ def compute():
     verify_durations = [event.get("duration_ms") for event in by_type.get("verify.run", [])
                         if isinstance(event.get("duration_ms"), int)]
     sessions = len(by_type.get("session.end", []))
-    context_events = len(by_type.get("context.warn", [])) + len(by_type.get("context.alert", []))
-    alerts = len(by_type.get("context.alert", []))
     metas = failure_meta()
     rule_gaps = sum(1 for meta in metas if meta.get("rule_gap"))
     total_attempts = len(by_type.get("gate.pass", [])) + len(by_type.get("gate.fail", []))
@@ -149,9 +147,6 @@ def compute():
                    "verify_samples": len(verify_durations)},
         "failures": {"logged": len(metas), "rule_gap_rate": ratio(rule_gaps, len(metas)),
                      "by_subsystem": {}},
-        "context": {"reported_events": context_events, "alerts": alerts,
-                    "alert_rate_per_session": ratio(alerts, sessions),
-                    "note": "runtime-reported; absence means not reported, not healthy"},
         "upgrade": {"runs": len(by_type.get("upgrade.run", [])),
                     "merge_conflicts": len(by_type.get("merge.conflict", []))},
     }
@@ -178,9 +173,6 @@ def hints(metrics):
     sensor = metrics["sensor"]["verify_p50_ms"]
     if sensor is not None and sensor > 5000:
         out.append("the verification sensor takes over 5s: agents will start skipping it")
-    context = metrics["context"]
-    if context["alert_rate_per_session"] is not None and context["alert_rate_per_session"] > 0.5:
-        out.append("more than half of sessions hit the context alert: the reset policy is working, or the thresholds are late")
     return out
 
 
@@ -218,14 +210,6 @@ def report(metrics, hints_list):
         "| logged | " + str(metrics["failures"]["logged"]) + " |",
         "| rule-gap rate | " + str(metrics["failures"]["rule_gap_rate"]) + " |",
         "| by subsystem | " + (json.dumps(metrics["failures"]["by_subsystem"]) if metrics["failures"]["by_subsystem"] else "(none tagged)") + " |",
-        "",
-        "## Context (runtime-reported, optional)",
-        "",
-        "| Metric | Value |",
-        "| --- | --- |",
-        "| reported events | " + str(metrics["context"]["reported_events"]) + " |",
-        "| alerts | " + str(metrics["context"]["alerts"]) + " |",
-        "| alert rate per session | " + str(metrics["context"]["alert_rate_per_session"]) + " |",
         "",
         "## Upgrade",
         "",
@@ -267,7 +251,6 @@ def snapshot(metrics):
         "verify_p50_ms": metrics["sensor"]["verify_p50_ms"],
         "failures_logged": metrics["failures"]["logged"],
         "rule_gap_rate": metrics["failures"]["rule_gap_rate"],
-        "context_alerts": metrics["context"]["alerts"],
         "merge_conflicts": metrics["upgrade"]["merge_conflicts"],
     }
 

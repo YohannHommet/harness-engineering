@@ -4,6 +4,24 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.7.0] - 2026-11-30
+
+### Added
+
+- A product README: problem, quickstart, architecture, portability, context policy, autonomy ladder,
+  self-improvement loop, upgrading, verification, limits and sources.
+- `scripts/ablation.py`: mechanical ablation of a rule (copy, remove, check-layout, verify) with a
+  generated report and a documented protocol for behavioural ablation.
+- docs/case-studies/notescli.md: one project, five features, what the gate refused, what the metrics
+  showed, and the two template defects the consolidation pass found.
+
+### Removed
+
+- Context telemetry events (context.warn, context.alert, context.ok) and the metrics section built on
+  them. The warn/alert policy, the resume prompt and the refusal path remain; usage is a signal the
+  user and the runtime already control, and recording it implied a measurement the harness cannot
+  make (D-018).
+
 ## [3.6.3] - 2026-11-30
 
 ### Fixed

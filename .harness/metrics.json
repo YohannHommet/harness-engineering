@@ -1,10 +1,4 @@
 {
-  "context": {
-    "alert_rate_per_session": null,
-    "alerts": 0,
-    "note": "runtime-reported; absence means not reported, not healthy",
-    "reported_events": 0
-  },
   "cycle_time_ms": {
     "p50": null,
     "p95": null,
@@ -31,23 +25,21 @@
     "first_pass_yield": 1.0,
     "regression_rate": null
   },
-  "generated_at": "2026-11-30T21:47:30Z",
+  "generated_at": "2026-11-30T22:11:19Z",
   "hints": [
     "most logged failures are guidance gaps: add a rule instead of retrying",
     "enough failures logged to consider a rule: run the consolidation pass"
   ],
   "history": {
-    "events": 9,
+    "events": 15,
     "sessions": 0
   },
   "sensor": {
-    "verify_p50_ms": 905,
-    "verify_samples": 3
+    "verify_p50_ms": 893,
+    "verify_samples": 9
   },
   "trend": {
-    "failures_logged": 1,
-    "rule_gap_rate": -0.1,
-    "verify_p50_ms": 415
+    "verify_p50_ms": -12
   },
   "upgrade": {
     "merge_conflicts": 0,

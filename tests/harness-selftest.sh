@@ -254,6 +254,16 @@ fi
 if [ -f "$OUT/docs/memory-review.md" ]; then ok "consolidation writes a review without editing rules"; else bad "consolidation wrote nothing"; fi
 rm -rf "$OUT"
 
+echo "== ablation =="
+DIR="$(fresh_copy)"
+ABLATION="$( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/ablation.py --rule 20-context.md 2>/dev/null || true )"
+if printf '%s' "$ABLATION" | grep -q "advisory"; then
+  ok "a rule that is not load-bearing is reported as advisory"
+else
+  bad "ablation did not classify the rule"
+fi
+rm -rf "$DIR"
+
 echo "== consolidation ledger =="
 DIR="$(fresh_copy)"
 ( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py >/dev/null 2>&1 ) || true
