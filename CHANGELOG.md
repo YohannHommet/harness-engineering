@@ -4,6 +4,13 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.6.2] - 2026-11-30
+
+### Fixed
+
+- The manual repeated a paragraph already present in the briefing, so the consolidation pass
+  flagged duplicate knowledge in every derived project. The manual now points at the briefing.
+
 ## [3.6.1] - 2026-11-30
 
 ### Fixed

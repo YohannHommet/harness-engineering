@@ -6,11 +6,9 @@ machinery behind them and the trade-offs already decided.
 
 ## The claim
 
-A capable model fails on real engineering work for environmental reasons: the task was
-underspecified, the repository did not carry the needed context, the environment was not
-reproducible, no check could contradict the model, or nothing survived the session. Each of
-those maps to a subsystem, and each subsystem here is a file plus a command rather than a
-paragraph of advice.
+The long form is in docs/harness-briefing.md: a capable model fails on real engineering
+work for environmental reasons, and each reason maps to a subsystem here. Every subsystem is a file
+plus a command rather than a paragraph of advice.
 
 | Subsystem | What it is here | What fails without it |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 {
-  "template_version": "3.6.1",
+  "template_version": "3.6.2",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -23,7 +23,7 @@
     },
     "docs/harness.md": {
       "class": "managed",
-      "sha256": "c6b409920bfcdb37dc27ce6a772981d774857fc131f14aba5d80b257c3c5bcf9",
+      "sha256": "ffca05f10db7db4a348e1487324dd00b5f72e19f635a7f7e6808f7f006338be7",
       "template": "templates/docs/harness.md"
     },
     "docs/glossary.md": {
@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "cf9d53ddc8751718b61d0630eb11ee5ebcd05f2b4b09b24999fda9591bd5e64f",
+      "sha256": "a0ba9e20bd395d950f5bb0b7507b101f844a0ccd3ba3b2a91e06cd71a709c360",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

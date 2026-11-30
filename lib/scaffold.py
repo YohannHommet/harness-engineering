@@ -34,7 +34,7 @@ import render as render_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "templates")
-TEMPLATE_VERSION = "3.6.1"
+TEMPLATE_VERSION = "3.6.2"
 STANDARD = "AGENTS.md + .agents (Agent Skills)"
 
 
