@@ -5,6 +5,7 @@
 .harness/loop-state.json
 .harness/STOP
 .harness/wiring/
+.harness/resume-prompt.md
 
 # editor and OS noise
 .DS_Store
