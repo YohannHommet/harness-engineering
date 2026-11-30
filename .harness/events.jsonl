@@ -3,3 +3,6 @@
 {"command": "./tests/harness-selftest.sh", "commit": "f38f53a", "dirty": true, "duration_ms": 7537, "exit": 0, "feature": "F-012", "schema": 1, "ts": "2026-11-30T21:26:25Z", "type": "gate.pass"}
 {"feature": "F-013", "schema": 1, "ts": "2026-11-30T21:26:26Z", "type": "feature.pass"}
 {"command": "./scripts/consolidate.py", "commit": "f38f53a", "dirty": true, "duration_ms": 101, "exit": 0, "feature": "F-013", "schema": 1, "ts": "2026-11-30T21:26:26Z", "type": "gate.pass"}
+{"duration_ms": 905, "ok": true, "profile": "full", "schema": 1, "ts": "2026-11-30T21:45:51Z", "type": "verify.run"}
+{"feature": "F-014", "schema": 1, "ts": "2026-11-30T21:46:28Z", "type": "feature.pass"}
+{"command": "./tests/harness-selftest.sh", "commit": "4027d00", "dirty": true, "duration_ms": 14782, "exit": 0, "feature": "F-014", "schema": 1, "ts": "2026-11-30T21:46:28Z", "type": "gate.pass"}

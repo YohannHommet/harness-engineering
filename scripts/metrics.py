@@ -26,6 +26,7 @@ FEATURES = os.path.join(ROOT, ".harness", "features.json")
 FAILURE_LOG = os.path.join(ROOT, "docs", "failure-log.md")
 OUT_JSON = os.path.join(ROOT, ".harness", "metrics.json")
 OUT_MD = os.path.join(ROOT, "docs", "metrics.md")
+HISTORY = os.path.join(ROOT, ".harness", "metrics-history.jsonl")
 
 META = re.compile(r"<!--\s*meta:\s*(\{.*?\})\s*-->")
 
@@ -233,12 +234,69 @@ def report(metrics, hints_list):
         "| runs | " + str(metrics["upgrade"]["runs"]) + " |",
         "| merge conflicts | " + str(metrics["upgrade"]["merge_conflicts"]) + " |",
         "",
+        "## Since last run",
+        "",
+    ]
+    changes = metrics.get("trend") or {}
+    if changes:
+        lines += ["| Metric | Delta |", "| --- | --- |"]
+        lines += ["| " + key + " | " + ("+" if isinstance(value, (int, float)) and value > 0 else "") + str(value) + " |"
+                  for key, value in sorted(changes.items())]
+        lines.append("")
+    else:
+        lines += ["No previous snapshot, or no change since the last run.", ""]
+    lines += [
         "## What to do next",
         "",
     ]
     lines += ["- " + item for item in hints_list] if hints_list else ["- no signal strong enough to act on yet"]
     lines += ["", "Tag failure-log entries with a meta HTML comment (subsystem, rule_gap) to feed attribution.", ""]
     return "\n".join(lines)
+
+
+def snapshot(metrics):
+    return {
+        "ts": metrics["generated_at"],
+        "features_passing": metrics["features"]["passing"],
+        "features_total": metrics["features"]["total"],
+        "attempts": metrics["gate"]["attempts"],
+        "attempts_per_feature": metrics["gate"]["attempts_per_feature"],
+        "first_pass_yield": metrics["gate"]["first_pass_yield"],
+        "regression_rate": metrics["gate"]["regression_rate"],
+        "cycle_p50_ms": metrics["cycle_time_ms"]["p50"],
+        "verify_p50_ms": metrics["sensor"]["verify_p50_ms"],
+        "failures_logged": metrics["failures"]["logged"],
+        "rule_gap_rate": metrics["failures"]["rule_gap_rate"],
+        "context_alerts": metrics["context"]["alerts"],
+        "merge_conflicts": metrics["upgrade"]["merge_conflicts"],
+    }
+
+
+def previous_snapshot():
+    if not os.path.exists(HISTORY):
+        return {}
+    last = ""
+    with open(HISTORY, "r", encoding="utf-8") as handle:
+        for line in handle:
+            if line.strip():
+                last = line
+    try:
+        return json.loads(last)
+    except json.JSONDecodeError:
+        return {}
+
+
+def trend(current, previous):
+    changes = {}
+    for key, value in current.items():
+        if key == "ts" or key not in previous:
+            continue
+        before = previous[key]
+        if isinstance(value, (int, float)) and isinstance(before, (int, float)):
+            delta = round(value - before, 3)
+            if delta:
+                changes[key] = delta
+    return changes
 
 
 def main():
@@ -257,6 +315,11 @@ def main():
     if args.json:
         print(json.dumps(metrics, indent=2, sort_keys=True))
         return 0
+
+    current = snapshot(metrics)
+    metrics["trend"] = trend(current, previous_snapshot())
+    with open(HISTORY, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(current, sort_keys=True) + "\n")
 
     os.makedirs(os.path.dirname(OUT_JSON) or ".", exist_ok=True)
     with open(OUT_JSON, "w", encoding="utf-8") as handle:

@@ -32,6 +32,32 @@ if [ -f .harness/progress.md ]; then
   fi
 fi
 
+hdr "Delivery"
+if [ -f .harness/metrics.json ]; then
+  python3 - <<'PY'
+import json, os
+metrics = json.load(open(".harness/metrics.json"))
+gate = metrics.get("gate", {})
+sensor = metrics.get("sensor", {})
+def fmt(value):
+    return "n/a" if value is None else str(value)
+print("features " + str(metrics["features"]["passing"]) + "/" + str(metrics["features"]["total"]) +
+      " | first-pass " + fmt(gate.get("first_pass_yield")) +
+      " | attempts/feature " + fmt(gate.get("attempts_per_feature")) +
+      " | verify p50 " + fmt(sensor.get("verify_p50_ms")) + " ms")
+changes = metrics.get("trend") or {}
+if changes:
+    print("trend: " + ", ".join(k + " " + ("+" if isinstance(v, (int, float)) and v > 0 else "") + str(v)
+                               for k, v in sorted(changes.items())[:4]))
+if os.path.exists(".harness/reviews.json"):
+    proposals = json.load(open(".harness/reviews.json")).get("proposals", {})
+    open_count = sum(1 for entry in proposals.values() if entry.get("status") == "open")
+    print("review: " + str(open_count) + " open proposal(s) in docs/memory-review.md")
+PY
+else
+  info "no metrics yet: ./scripts/metrics.py"
+fi
+
 hdr "Context"
 printf 'strategy : %s (warn %s%%, alert %s%%)\n' \
   "$(jget "$CONFIG" context.strategy)" "$(jget "$CONFIG" context.warning_at_percent)" "$(jget "$CONFIG" context.alert_at_percent)"

@@ -123,6 +123,10 @@ measured choice, not a default.
   must verify clean without emitting any host-specific file.
 - `./scripts/check-layout.py` is shipped into every scaffold, so the conventions are enforced in
   the projects too.
+- A **consolidation pass** turns recorded events and tagged failures into proposals with stable ids
+  (`docs/memory-review.md`, `.harness/reviews.json`). Accepting a proposal records the decision;
+  applying it stays a gated feature. The metrics report keeps a history, so the loop can show
+  whether the harness is actually improving.
 
 ## Templates you fill in
 

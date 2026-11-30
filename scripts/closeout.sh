@@ -93,6 +93,13 @@ fi
 hdr "Result"
 COUNTER="$HARNESS_ROOT/.harness/trace/.stop-blocks"
 emit_event session.end problems="$PROBLEMS" active="${ACTIVE:-}" strategy="${STRATEGY:-}"
+if [ -x scripts/consolidate.py ] && [ -f .harness/events.jsonl ]; then
+  CONSOLIDATE_OUT="$(./scripts/consolidate.py --if-due 2>/dev/null || true)"
+  case "$CONSOLIDATE_OUT" in
+    ""|*"not due"*) ;;
+    *) info "$CONSOLIDATE_OUT" ;;
+  esac
+fi
 if [ "$PROBLEMS" -gt 0 ]; then
   if [ "$HOOK" -eq 1 ]; then
     mkdir -p "$(dirname "$COUNTER")"

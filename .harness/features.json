@@ -425,6 +425,38 @@
         }
       ],
       "notes": "Failure-log entries carry a machine-readable meta comment for attribution (D-016)."
+    },
+    {
+      "id": "F-014",
+      "priority": 14,
+      "area": "observability",
+      "title": "Consolidation loop: stable proposals, trends, due check",
+      "user_visible_behavior": "Proposals keep stable ids and decisions; metrics keeps a history with deltas; the closeout runs the pass when enough new events accumulated.",
+      "status": "passing",
+      "depends_on": [
+        "F-013"
+      ],
+      "scope": [
+        "scripts/consolidate.py",
+        "scripts/metrics.py",
+        "scripts/closeout.sh",
+        "scripts/status.sh",
+        ".agents/skills/dream/"
+      ],
+      "verification": [
+        "./tests/harness-selftest.sh"
+      ],
+      "evidence": [
+        {
+          "command": "./tests/harness-selftest.sh",
+          "exit": 0,
+          "timestamp": "2026-11-30T22:46:28",
+          "commit": "4027d00",
+          "output_digest": "sha256:9b44bb8480a7d75edc8cf00084d3e06d0ceba1dd8d46e8e13b0f44ffa53556a4",
+          "notes": "captured by gate.sh; working tree was dirty at capture, so this commit is the parent of the verified code"
+        }
+      ],
+      "notes": "Acceptance is recorded, never applied (D-017)."
     }
   ]
 }

@@ -1,0 +1,90 @@
+{
+  "last_run": {
+    "events": 8,
+    "ts": "2026-11-30T21:46:28Z"
+  },
+  "proposals": {
+    "02595ee59b": {
+      "action": "edit .agents/rules/00-verification.md; then re-run ./scripts/verify.sh",
+      "confidence": "medium",
+      "decided_at": "2026-11-30T21:45:16Z",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "rule_gap",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "2 logged failure(s) attributed to 00-verification.md",
+      "proposal": "Add one imperative bullet to .agents/rules/00-verification.md that makes this failure mechanically visible, or add a check.",
+      "status": "accepted"
+    },
+    "4774d05342": {
+      "action": "see docs/metrics.md",
+      "confidence": "medium",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "metric_signal",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "most logged failures are guidance gaps: add a rule instead of retrying",
+      "proposal": "Act on it with the smallest change: a rule, a gate, or a scope split.",
+      "status": "open"
+    },
+    "50ad9ae5a3": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "30-safety.md was never cited in 5 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
+      "status": "open"
+    },
+    "62afe47e17": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "20-context.md was never cited in 5 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
+      "status": "open"
+    },
+    "6bb4d6ef42": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "50-repository.md was never cited in 5 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
+      "status": "open"
+    },
+    "b0f661f54c": {
+      "action": "see docs/metrics.md",
+      "confidence": "medium",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "metric_signal",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "enough failures logged to consider a rule: run the consolidation pass",
+      "proposal": "Act on it with the smallest change: a rule, a gate, or a scope split.",
+      "status": "open"
+    },
+    "ba24384cca": {
+      "action": "ablation, not deletion: keep the file until the measurement is recorded in .harness/quality.md",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "ablation_candidate",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "10-scope.md was never cited in 5 logged failure(s)",
+      "proposal": "Measure it: remove the rule from config.harness.required_rules and run one real task; restore it if behaviour degrades.",
+      "status": "open"
+    },
+    "d8bbb18d58": {
+      "action": "edit the two files; no behavioural risk",
+      "confidence": "low",
+      "first_seen": "2026-11-30T21:45:16Z",
+      "kind": "duplicate_knowledge",
+      "last_seen": "2026-11-30T21:46:28Z",
+      "observation": "the same sentence appears in docs/harness-briefing.md, docs/harness.md",
+      "proposal": "Keep one copy in the narrowest document that applies; delete the others.",
+      "status": "open"
+    }
+  },
+  "schema": 1
+}

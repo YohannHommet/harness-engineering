@@ -173,3 +173,18 @@ does not see them will spend an hour re-deciding.
 - **Constraint created:** failure-log entries carry a machine-readable `meta` comment, otherwise
   attribution cannot be counted.
 
+## D-017: Proposals have stable ids and a decision ledger
+
+- **Date:** 2026-11-30
+- **Decision:** every consolidation proposal gets an id derived from its content, stored in
+  `.harness/reviews.json` with first/last seen and an open/accepted/rejected status. Acceptance is
+  recorded, never applied; the change still goes through a feature and the gate. The pass runs
+  automatically at closeout only when enough new events accumulated.
+- **Why:** a review that regenerates and forgets cannot converge: the same proposal would reappear
+  forever and "accepted" would mean nothing. Stable ids make the loop auditable and the due check
+  keeps it cheap.
+- **Rejected alternative:** auto-applying accepted proposals to rule files. It removes the review
+  step that makes the loop trustworthy.
+- **Constraint created:** a proposal id is content-addressed, so materially changing a proposal
+  creates a new one; the old entry keeps its decision as history.
+

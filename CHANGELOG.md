@@ -4,6 +4,20 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.6.0] - 2026-11-30
+
+### Added
+
+- **Stable proposal ids and a decision ledger** (`.harness/reviews.json`): `consolidate.py` marks
+  proposals new/seen, records `--accept` and `--reject`, and never applies a change itself (D-017).
+- **Metrics history and trend**: every metrics run appends a snapshot to
+  `.harness/metrics-history.jsonl`; `docs/metrics.md` gains a "Since last run" delta table, and
+  `status.sh` shows the delivery line and the open-proposal count.
+- **Due check**: `consolidate.py --if-due` runs only when enough new events accumulated; the
+  closeout calls it silently, so the loop closes without a manual ritual.
+- **Dream skill** (`.agents/skills/dream/SKILL.md`): when to run the pass, how to decide, and why
+  an accepted proposal still goes through a gated feature.
+
 ## [3.5.0] - 2026-11-30
 
 ### Added

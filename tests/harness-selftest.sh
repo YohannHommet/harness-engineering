@@ -242,9 +242,37 @@ if printf '%s' "$METRICS" | python3 -c "import json,sys; d=json.load(sys.stdin);
 else
   bad "metrics did not derive the expected first-pass yield"
 fi
+( cd "$OUT" && HARNESS_ROOT="$OUT" python3 "$REPO/scripts/metrics.py" >/dev/null 2>&1 ) || true
+( cd "$OUT" && HARNESS_ROOT="$OUT" python3 "$REPO/scripts/metrics.py" >/dev/null 2>&1 ) || true
+if [ "$(wc -l < "$OUT/.harness/metrics-history.jsonl" 2>/dev/null || echo 0)" -ge 2 ] \
+   && python3 -c "import json,sys; assert 'trend' in json.load(open(sys.argv[1]))" "$OUT/.harness/metrics.json" 2>/dev/null; then
+  ok "metrics append a history and compute a trend"
+else
+  bad "metrics history or trend missing"
+fi
 ( cd "$OUT" && HARNESS_ROOT="$OUT" python3 "$REPO/scripts/consolidate.py" >/dev/null 2>&1 ) || true
 if [ -f "$OUT/docs/memory-review.md" ]; then ok "consolidation writes a review without editing rules"; else bad "consolidation wrote nothing"; fi
 rm -rf "$OUT"
+
+echo "== consolidation ledger =="
+DIR="$(fresh_copy)"
+( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py >/dev/null 2>&1 ) || true
+SECOND="$( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py 2>/dev/null || true )"
+if printf '%s' "$SECOND" | grep -q " 0 new"; then ok "proposal ids are stable across runs"; else bad "proposals are regenerated every run"; fi
+PID="$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(sorted(d['proposals'])[0] if d['proposals'] else '')" "$DIR/.harness/reviews.json" 2>/dev/null || true)"
+if [ -n "$PID" ]; then
+  ( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py --accept "$PID" >/dev/null 2>&1 ) || true
+  if python3 -c "import json,sys; assert json.load(open(sys.argv[1]))['proposals'][sys.argv[2]]['status']=='accepted'" "$DIR/.harness/reviews.json" "$PID" 2>/dev/null; then
+    ok "accepting a proposal records the decision without editing rules"
+  else
+    bad "accept did not persist"
+  fi
+else
+  bad "no proposal id to accept"
+fi
+DUE="$( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py --if-due --every 20 2>/dev/null || true )"
+if printf '%s' "$DUE" | grep -q "not due"; then ok "consolidation can wait until enough events arrive"; else bad "due detection failed"; fi
+rm -rf "$DIR"
 
 echo "== context enforcement =="
 DIR="$(fresh_copy)"
