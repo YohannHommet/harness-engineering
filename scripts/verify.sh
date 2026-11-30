@@ -18,6 +18,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 
 START=$SECONDS
+START_MS="$(now_ms)"
 LOG="$HARNESS_ROOT/.harness/trace/.verify-last.log"
 mkdir -p "$HARNESS_ROOT/.harness/trace"
 : > "$LOG"
@@ -64,6 +65,7 @@ if [ "${HARNESS_VERIFY_DEEP:-0}" = "1" ] && [ -x tests/harness-selftest.sh ]; th
 fi
 
 ELAPSED=$((SECONDS - START))
+emit_event verify.run ok="$([ "$FAILED" -eq 0 ] && echo true || echo false)" duration_ms="$(( $(now_ms) - START_MS ))" profile="$PROFILE"
 if [ "$FAILED" -ne 0 ]; then
   printf '\n--- failure detail (%s) ---\n' "${LOG#$HARNESS_ROOT/}"
   tail -n 40 "$LOG"

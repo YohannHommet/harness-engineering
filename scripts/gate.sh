@@ -52,6 +52,8 @@ cmd_pass() {
   local logdir="$HARNESS_ROOT/.harness/trace"
   mkdir -p "$logdir"
   local logfile="$logdir/verify-$id-$(stamp).log"
+  local started
+  started="$(now_ms)"
 
   hdr "Running verification for $id"
   info "$command"
@@ -62,6 +64,7 @@ cmd_pass() {
   set -e
 
   if [ "$code" -ne 0 ]; then
+    emit_event gate.fail feature="$id" exit="$code" duration_ms="$(( $(now_ms) - started ))" command="$command"
     bad "verification failed (exit $code). Evidence NOT recorded."
     info "log: ${logfile#$HARNESS_ROOT/}"
     printf '\n--- distilled failure (last 20 lines) ---\n'
@@ -83,6 +86,9 @@ cmd_pass() {
     --command "$command" --exit 0 --commit "$commit" --digest "sha256:$digestvalue" \
     --notes "$note"
   python3 "$STATE_PY" set-status "$id" passing --force
+  local dirty=false
+  [ "$(repo_dirty)" = "dirty" ] && dirty=true
+  emit_event gate.pass feature="$id" exit=0 duration_ms="$(( $(now_ms) - started ))" commit="$commit" dirty="$dirty" command="$command"
   ok "$id is passing with recorded evidence (commit $commit, log ${logfile#$HARNESS_ROOT/})"
 }
 
@@ -127,8 +133,10 @@ cmd_regress() {
     code=$?
     set -e
     if [ "$code" -eq 0 ]; then
+      emit_event gate.regress_ok feature="$id"
       ok "$id still passes"
     else
+      emit_event gate.regress feature="$id" exit="$code" demoted=true
       bad "$id regressed (exit $code). Demoting it so it cannot be trusted."
       tail -n 10 "$logfile" || true
       python3 "$STATE_PY" set-status "$id" not_started --note "regressed at $(date -u +%Y-%m-%dT%H:%M:%SZ); re-verify before retrying" || true

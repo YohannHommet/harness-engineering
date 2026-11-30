@@ -39,6 +39,8 @@ repo_dirty() {
   fi
 }
 stamp() { date +%Y%m%dT%H%M%S; }
+now_ms() { python3 -c 'import time; print(int(time.time() * 1000))'; }
+emit_event() { python3 "$HARNESS_ROOT/scripts/event.py" emit "$@" || true; }
 
 digest() {
   if command -v sha256sum >/dev/null 2>&1; then

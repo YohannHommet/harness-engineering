@@ -4,6 +4,27 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.5.0] - 2026-11-30
+
+### Added
+
+- **Event ledger** `.harness/events.jsonl`: typed, timestamped events emitted by the gate, the
+  sensor, state transitions, closeout, context checks and upgrades (`scripts/event.py`,
+  `scripts/eventlib.py`). This is the substrate the consolidation loop was missing.
+- **`scripts/metrics.py`**: derives first-pass yield, attempts per feature, cycle time p50/p95,
+  regression rate, sensor p50, rule-gap rate, context pressure and merge conflicts; writes
+  `.harness/metrics.json` and `docs/metrics.md` with the decision each number implies.
+- **`scripts/consolidate.py`**: the consolidation ("dreaming") pass. It proposes rule gaps,
+  ablation candidates, stale decisions, duplicate knowledge and metric actions in
+  `docs/memory-review.md`. It never edits a rule.
+- Failure-log entries carry a machine-readable `<!-- meta: {...} -->` line (subsystem, rule_gap,
+  rule) so attribution can be counted.
+
+### Changed
+
+- Context thresholds remain runtime-reported and are explicitly excluded from the core metrics
+  (D-015): absence means "not reported", never "healthy".
+
 ## [3.4.0] - 2026-11-30
 
 ### Added

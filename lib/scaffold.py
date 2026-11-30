@@ -34,7 +34,7 @@ import render as render_mod
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "templates")
-TEMPLATE_VERSION = "3.4.0"
+TEMPLATE_VERSION = "3.5.0"
 STANDARD = "AGENTS.md + .agents (Agent Skills)"
 
 
@@ -569,6 +569,20 @@ def cmd_upgrade(args):
         print("pruned " + str(len(removed)) + " retired artifact(s): " + ", ".join(sorted(removed)))
     if conflicts:
         print("skipped files with no recorded baseline (use --force to overwrite): " + ", ".join(conflicts))
+
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    try:
+        import eventlib
+        eventlib.emit(target, "upgrade.run", {
+            "template_version": TEMPLATE_VERSION,
+            "merged": len(merged),
+            "conflicts": len(conflicted),
+            "pruned": len(removed),
+        })
+        for item in conflicted:
+            eventlib.emit(target, "merge.conflict", {"target": item.split(" (no baseline)")[0]})
+    except Exception:
+        pass
     return 0
 
 

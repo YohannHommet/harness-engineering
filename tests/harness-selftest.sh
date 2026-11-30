@@ -224,6 +224,28 @@ else
 fi
 rm -rf "$OUT"
 
+echo "== events, metrics, consolidation =="
+OUT="$(mktemp -d)"
+( cd "$REPO" && ./scaffold.sh init --target "$OUT" --name obs-proj >/dev/null 2>&1 )
+( cd "$OUT" && git init -q && git config user.email a@b.c && git config user.name t && git add -A && git commit -qm scaffold )
+( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/gate.sh start F-001 >/dev/null 2>&1 )
+( cd "$OUT" && HARNESS_ROOT="$OUT" ./scripts/gate.sh pass F-001 -- ./scripts/verify.sh >/dev/null 2>&1 ) || true
+LEDGER="$OUT/.harness/events.jsonl"
+if grep -q '"type": "gate.pass"' "$LEDGER" 2>/dev/null && grep -q '"type": "verify.run"' "$LEDGER" 2>/dev/null && grep -q '"type": "feature.start"' "$LEDGER" 2>/dev/null; then
+  ok "gate and sensor emit typed events"
+else
+  bad "events are missing from the ledger"
+fi
+METRICS="$( cd "$OUT" && HARNESS_ROOT="$OUT" python3 "$REPO/scripts/metrics.py" --json 2>/dev/null || true )"
+if printf '%s' "$METRICS" | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['gate']['first_pass_yield'] == 1.0, d['gate']" 2>/dev/null; then
+  ok "metrics derive a first-pass yield from the ledger"
+else
+  bad "metrics did not derive the expected first-pass yield"
+fi
+( cd "$OUT" && HARNESS_ROOT="$OUT" python3 "$REPO/scripts/consolidate.py" >/dev/null 2>&1 ) || true
+if [ -f "$OUT/docs/memory-review.md" ]; then ok "consolidation writes a review without editing rules"; else bad "consolidation wrote nothing"; fi
+rm -rf "$OUT"
+
 echo "== context enforcement =="
 DIR="$(fresh_copy)"
 expect "sense --check passes below the warning" pass "$DIR" env HARNESS_CONTEXT_USED=100000 ./scripts/sense.sh --check

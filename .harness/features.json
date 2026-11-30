@@ -363,6 +363,68 @@
         }
       ],
       "notes": "Reference fixture recorded during dogfooding session 3."
+    },
+    {
+      "id": "F-012",
+      "priority": 12,
+      "area": "observability",
+      "title": "Typed event ledger and derived metrics",
+      "user_visible_behavior": "The gate, sensor, state transitions, closeout and upgrade append typed events; metrics.py derives first-pass yield, cycle time, regression rate and rule-gap rate.",
+      "status": "passing",
+      "depends_on": [
+        "F-011"
+      ],
+      "scope": [
+        "scripts/event.py",
+        "scripts/eventlib.py",
+        "scripts/metrics.py",
+        "scripts/gate.sh",
+        "scripts/state.py"
+      ],
+      "verification": [
+        "./tests/harness-selftest.sh"
+      ],
+      "evidence": [
+        {
+          "command": "./tests/harness-selftest.sh",
+          "exit": 0,
+          "timestamp": "2026-11-30T22:26:25",
+          "commit": "f38f53a",
+          "output_digest": "sha256:f2d362f3d2571bd4fd63995cc472394f2e1af3d8c62b33d927cbc656ca40a1f8",
+          "notes": "captured by gate.sh; working tree was dirty at capture, so this commit is the parent of the verified code"
+        }
+      ],
+      "notes": "Context events are optional telemetry, excluded from core metrics (D-015)."
+    },
+    {
+      "id": "F-013",
+      "priority": 13,
+      "area": "observability",
+      "title": "Consolidation pass proposes instead of editing",
+      "user_visible_behavior": "consolidate.py reads events, failure metadata, decisions and metrics and writes docs/memory-review.md with rule gaps, ablation candidates and stale decisions; it never edits a rule.",
+      "status": "passing",
+      "depends_on": [
+        "F-012"
+      ],
+      "scope": [
+        "scripts/consolidate.py",
+        "docs/failure-log.md",
+        "templates/docs/failure-log.md"
+      ],
+      "verification": [
+        "./scripts/consolidate.py"
+      ],
+      "evidence": [
+        {
+          "command": "./scripts/consolidate.py",
+          "exit": 0,
+          "timestamp": "2026-11-30T22:26:26",
+          "commit": "f38f53a",
+          "output_digest": "sha256:778bde2d30681c6c08bcc4dc21b0221e6dba258b80ddf368b7a52d2fcfbadd4a",
+          "notes": "captured by gate.sh; working tree was dirty at capture, so this commit is the parent of the verified code"
+        }
+      ],
+      "notes": "Failure-log entries carry a machine-readable meta comment for attribution (D-016)."
     }
   ]
 }

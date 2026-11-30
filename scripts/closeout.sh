@@ -92,6 +92,7 @@ fi
 
 hdr "Result"
 COUNTER="$HARNESS_ROOT/.harness/trace/.stop-blocks"
+emit_event session.end problems="$PROBLEMS" active="${ACTIVE:-}" strategy="${STRATEGY:-}"
 if [ "$PROBLEMS" -gt 0 ]; then
   if [ "$HOOK" -eq 1 ]; then
     mkdir -p "$(dirname "$COUNTER")"

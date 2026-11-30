@@ -73,6 +73,7 @@ Any agent that reads `AGENTS.md` can work here; any runtime that reads `.agents/
 - Rules: verification, scope, context, safety, sessions, repository -> `.agents/rules/`
 - Procedures: bootstrap, spec-to-features, maker, checker, handoff -> `.agents/skills/`
 - Reference: `docs/harness-briefing.md`, `docs/agent-integration.md`, `docs/standards.md`, `docs/runbook.md`
+- Self-improvement: run `./scripts/metrics.py` and `./scripts/consolidate.py`; they write the review documents
 
 ## Closeout
 

@@ -60,12 +60,16 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
   PCT=$((USED * 100 / WINDOW))
   printf 'context: %s / %s tokens (%s%%), warn %s%%, alert %s%%\n' "$USED" "$WINDOW" "$PCT" "$WARN_PCT" "$ALERT_PCT"
   if [ "$PCT" -ge "$ALERT_PCT" ]; then
+    emit_event context.alert percent="$PCT" used="$USED" window="$WINDOW"
     printf 'context alert: run ./scripts/resume.sh, reset the conversation, paste the prompt\n'
     exit 1
   fi
   if [ "$PCT" -ge "$WARN_PCT" ]; then
+    emit_event context.warn percent="$PCT" used="$USED" window="$WINDOW"
     printf 'context warning: finish the thought, update state, prepare the reset\n'
+    exit 0
   fi
+  emit_event context.ok percent="$PCT" used="$USED" window="$WINDOW"
   exit 0
 fi
 

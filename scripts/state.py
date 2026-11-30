@@ -16,6 +16,12 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import eventlib
+except ImportError:  # pragma: no cover - scripts ship together
+    eventlib = None
+
 ROOT = os.environ.get("HARNESS_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEATURES = os.path.join(ROOT, ".harness", "features.json")
 SCHEMA = os.path.join(ROOT, ".harness", "features.schema.json")
@@ -268,13 +274,33 @@ def cmd_set_status(args):
             if feature["status"] == "in_progress" and feature["id"] != args.id:
                 sys.exit("E022: " + feature["id"] + " is already in_progress; finish or block it first (WIP=1)")
     feature = find(data, args.id)
+    previous = feature["status"]
     feature["status"] = args.status
     if args.note:
         feature["notes"] = args.note
     stamp(data)
     save(FEATURES, data)
+    emit_transition(args.id, previous, args.status, args.note)
     print("OK: " + args.id + " -> " + args.status)
     return 0
+
+
+def emit_transition(feature_id, previous, current, note=""):
+    if eventlib is None:
+        return
+    try:
+        if previous == "passing" and current == "in_progress":
+            eventlib.emit(ROOT, "feature.reopen", {"feature": feature_id})
+        elif previous == "passing" and current == "not_started":
+            eventlib.emit(ROOT, "feature.reset", {"feature": feature_id, "reason": note})
+        elif current == "in_progress":
+            eventlib.emit(ROOT, "feature.start", {"feature": feature_id})
+        elif current == "blocked":
+            eventlib.emit(ROOT, "feature.block", {"feature": feature_id, "reason": note})
+        elif current == "passing":
+            eventlib.emit(ROOT, "feature.pass", {"feature": feature_id})
+    except Exception:
+        pass
 
 
 def cmd_add_evidence(args):

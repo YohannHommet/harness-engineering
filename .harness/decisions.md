@@ -151,3 +151,25 @@ does not see them will spend an hour re-deciding.
 - **Constraint created:** the baseline is local (gitignored), so a fresh clone cannot merge until it
   has been upgraded once; the runbook says so.
 
+## D-015: Context signals are optional telemetry, never a core metric
+
+- **Date:** 2026-11-30
+- **Decision:** `context.warn` and `context.alert` are recorded only when a runtime exports
+  `HARNESS_CONTEXT_USED`. They never feed the delivery metrics, and their absence is reported as
+  "not reported", not as "healthy".
+- **Why:** the harness cannot observe a context window; only the runtime can. Making a signal that
+  is silent by default part of the core metrics would produce false confidence, and tying the
+  schema to one vendor's reporting would undo the provider-neutral design.
+- **Rejected alternative:** infer usage from transcript size. It is a guess, and a wrong one at
+  exactly the moment it matters.
+
+## D-016: The consolidation pass proposes, it never edits
+
+- **Date:** 2026-11-30
+- **Decision:** `consolidate.py` reads the event ledger, failure metadata, decisions and metrics and
+  writes `docs/memory-review.md`. Applying a proposal stays a normal gated change.
+- **Why:** a self-improvement loop that can rewrite its own rules is indistinguishable from a model
+  grading itself. Proposals plus a human or agent review keep the improvement auditable.
+- **Constraint created:** failure-log entries carry a machine-readable `meta` comment, otherwise
+  attribution cannot be counted.
+
