@@ -33,7 +33,7 @@
     },
     "docs/runbook.md": {
       "class": "managed",
-      "sha256": "e032793d6524031469eaae828e9d9dce51574690bfc2ebd0bb4e519d724cad15",
+      "sha256": "bc2dfd038172f4f93ac14190d48cdc026392b6168aa8a05915040a4cbf512cdc",
       "template": "templates/docs/runbook.md"
     },
     "docs/failure-log.md": {

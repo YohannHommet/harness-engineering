@@ -22,6 +22,12 @@ costs more than a missing one.
 | Preview an upgrade | `./scaffold.sh upgrade --target . --dry-run` |
 | Layout contract | `./scripts/check-layout.py` |
 | Scaffold status (CI) | `./scaffold.sh status --json` |
+| Derive metrics | `./scripts/metrics.py` |
+| Consolidation pass | `./scripts/consolidate.py` |
+| Accept or reject a proposal | `./scripts/consolidate.py --accept <id>` |
+| Consolidation only when due | `./scripts/consolidate.py --if-due` |
+| Tail the event ledger | `./scripts/event.py tail --n 20` |
+| Mechanical ablation of a rule | `./scripts/ablation.py --rule 20-context.md` |
 
 ## Common failures and what they mean
 
