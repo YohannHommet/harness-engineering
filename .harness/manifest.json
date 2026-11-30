@@ -1,5 +1,5 @@
 {
-  "template_version": "3.6.2",
+  "template_version": "3.6.3",
   "standard": "AGENTS.md + .agents (Agent Skills)",
   "answers": {
     "project": "harness-engineering",
@@ -133,7 +133,7 @@
     },
     "CHANGELOG.md": {
       "class": "seed",
-      "sha256": "a0ba9e20bd395d950f5bb0b7507b101f844a0ccd3ba3b2a91e06cd71a709c360",
+      "sha256": "c482115fc51d54ca39ee0006f7dd4350c7f5a1958d5ad16775be3b20730ea75d",
       "template": "templates/CHANGELOG.md"
     },
     "CONTRIBUTING.md": {

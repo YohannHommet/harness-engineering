@@ -230,6 +230,11 @@ def sync(items, computed, ledger):
                 existing["status"] = "open"
         item["status"] = known[pid]["status"]
         item["is_new"] = pid in new_ids
+    current = {item["id"] for item in items}
+    for pid, entry in known.items():
+        if pid not in current and entry.get("status") == "open":
+            entry["status"] = "resolved"
+            entry["resolved_at"] = stamp
     ledger["last_run"] = {"ts": stamp, "events": computed["history"]["events"]}
     save_ledger(ledger)
     return ledger, new_ids

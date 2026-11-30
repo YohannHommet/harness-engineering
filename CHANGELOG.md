@@ -4,6 +4,14 @@ All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.6.3] - 2026-11-30
+
+### Fixed
+
+- A proposal that no longer applies stayed `open` in the ledger forever, so `status.sh` kept
+  counting it. The consolidation pass now marks it `resolved`. Found by running the loop on the
+  notescli dogfood project after a fix removed the underlying finding.
+
 ## [3.6.2] - 2026-11-30
 
 ### Fixed

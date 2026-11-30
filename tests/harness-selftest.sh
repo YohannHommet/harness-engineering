@@ -277,6 +277,18 @@ if printf '%s' "$REVIEW" | grep -q "stale_decision.*baseline"; then
 else
   ok "gitignored paths are not reported as stale decisions"
 fi
+python3 - "$DIR" <<'PYTEST'
+import pathlib, sys
+log = pathlib.Path(sys.argv[1]) / "docs" / "failure-log.md"
+import re
+log.write_text(re.sub(r"<!-- meta:.*?-->", "", log.read_text()))
+PYTEST
+( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py >/dev/null 2>&1 ) || true
+if python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert not [e for e in d['proposals'].values() if e.get('status')=='open']" "$DIR/.harness/reviews.json" 2>/dev/null; then
+  ok "proposals that no longer apply are marked resolved"
+else
+  bad "a stale proposal stays open"
+fi
 DUE="$( cd "$DIR" && HARNESS_ROOT="$DIR" python3 scripts/consolidate.py --if-due --every 20 2>/dev/null || true )"
 if printf '%s' "$DUE" | grep -q "not due"; then ok "consolidation can wait until enough events arrive"; else bad "due detection failed"; fi
 rm -rf "$DIR"
