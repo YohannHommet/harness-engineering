@@ -88,7 +88,7 @@
     },
     ".harness/quality.md": {
       "class": "seed",
-      "sha256": "2d16d144729151c57456e63e27269198cc711af4e53d9948f6adf6ea9ae8b689",
+      "sha256": "0dfa57b378c97a200997929cea5c509ee0723a160cea84e543cd7a35e7df951e",
       "template": "templates/state/quality.md"
     },
     ".harness/evaluator-rubric.md": {

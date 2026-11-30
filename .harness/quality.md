@@ -32,3 +32,4 @@ verification suite, snapshot again. If grades did not drop, the component was ov
 
 | Date | Component removed | Result | Action |
 | --- | --- | --- | --- |
+| 2026-11-30 | `.agents/rules/50-repository.md` | `check-layout` fails: the rule is listed in `config.harness.required_rules`; `verify` goes red. Behavioural effect unmeasurable without a live session. | Keep. To ablate a rule honestly, remove it from `required_rules` first, then run a multi-session task and compare the failure log. |
