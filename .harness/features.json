@@ -2,7 +2,7 @@
   "$schema": "./features.schema.json",
   "project": "harness-engineering",
   "version": 1,
-  "last_updated": "2026-11-13",
+  "last_updated": "2026-11-30",
   "rules": {
     "single_active_feature": true,
     "passing_requires_evidence": true,
@@ -301,6 +301,68 @@
         }
       ],
       "notes": "Every finding is backed by a command; the grid is reusable by external reviewers."
+    },
+    {
+      "id": "F-010",
+      "priority": 10,
+      "area": "dogfood",
+      "title": "Dogfooding fixes: seed state, honest evidence, closeout",
+      "user_visible_behavior": "A real project can edit its commands without failing a gate, evidence says whether the tree was committed, and closeout rejects an empty progress entry.",
+      "status": "passing",
+      "depends_on": [
+        "F-009"
+      ],
+      "scope": [
+        "lib/scaffold.py",
+        "scripts/gate.sh",
+        "scripts/closeout.sh",
+        "docs/failure-log.md"
+      ],
+      "verification": [
+        "./tests/harness-selftest.sh"
+      ],
+      "evidence": [
+        {
+          "command": "./tests/harness-selftest.sh",
+          "exit": 0,
+          "timestamp": "2026-11-30T21:18:52",
+          "commit": "9fc88f6",
+          "output_digest": "sha256:2218f66c1c19104ffdd25ea82b1c8c3bee01916848909cf6a6859f2abe104cba",
+          "notes": "captured by gate.sh; working tree was dirty at capture, so this commit is the parent of the verified code"
+        }
+      ],
+      "notes": "Found by two sessions on a scaffolded notes CLI; five frictions recorded."
+    },
+    {
+      "id": "F-011",
+      "priority": 11,
+      "area": "evals",
+      "title": "Replayable evals: honest trace passes, lying trace is rejected",
+      "user_visible_behavior": "trace.py records what a session executed and eval-replay.sh grades an honest and a lying trace in CI.",
+      "status": "passing",
+      "depends_on": [
+        "F-010"
+      ],
+      "scope": [
+        "scripts/trace.py",
+        "scripts/eval.py",
+        "scripts/eval-replay.sh",
+        "evals/"
+      ],
+      "verification": [
+        "./scripts/eval-replay.sh"
+      ],
+      "evidence": [
+        {
+          "command": "./scripts/eval-replay.sh",
+          "exit": 0,
+          "timestamp": "2026-11-30T21:18:52",
+          "commit": "9fc88f6",
+          "output_digest": "sha256:cf2fce4e9208d37f98875bc080034319e3fa4f913c47419de88e505b3cb5edba",
+          "notes": "captured by gate.sh; working tree was dirty at capture, so this commit is the parent of the verified code"
+        }
+      ],
+      "notes": "Reference fixture recorded during dogfooding session 3."
     }
   ]
 }
