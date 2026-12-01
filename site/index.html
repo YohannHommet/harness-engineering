@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness Engineering — the harness decides when work is done</title>
+<meta name="description" content="A standards-based scaffold for repositories where AI coding agents do long-running work. Portable across Claude Code, Codex, Cursor, Antigravity and dsh: it ships only AGENTS.md and Agent Skills.">
+<meta property="og:title" content="Harness Engineering">
+<meta property="og:description" content="The model decides what to write. The harness decides when it may be called done.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Harness Engineering home">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M8 5 3 14l5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5l5 9-5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="14" cy="14" r="2.6" fill="currentColor"/>
+      </svg>
+      <span>harness<span class="dim">.engineering</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#problem">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#loop">Self-improvement</a>
+      <a href="#start">Quickstart</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="btn btn-ghost" href="https://github.com/YohannHommet/harness-engineering" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 6v-3.5a3 3 0 0 0-.8-2.4c2.7-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.4 5.5 2.7 5.5 2.7a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.1c0 4.6 2.8 5.7 5.5 6A3 3 0 0 0 8.7 17v3.5"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> Agent-agnostic · MIT · self-hosted</p>
+      <h1>The model writes.<br><span class="accent">The harness decides.</span></h1>
+      <p class="lede">A standards-based scaffold for repositories where AI coding agents do
+        long-running work. It ships only <code>AGENTS.md</code> and Agent Skills, so the same
+        repository works with Claude Code, Codex, Cursor, Antigravity, dsh — and whatever comes next.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#start">Get started
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/YohannHommet/harness-engineering" rel="noopener">Read the source</a>
+      </div>
+      <p class="fineprint">No package to install. No vendor configuration. bash, git, Python 3.</p>
+    </div>
+
+    <div class="terminal" role="img" aria-label="Terminal showing the evidence gate recording a pass">
+      <div class="terminal-bar">
+        <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+        <span class="terminal-title">my-project — bash</span>
+      </div>
+      <div class="terminal-body">
+        <p><span class="prompt">$</span> <span class="cmd">./scaffold.sh init --target ../app --stack node</span></p>
+        <p class="out">AGENTS.md, .agents/, .harness/, scripts/ wired</p>
+        <p><span class="prompt">$</span> <span class="cmd">./scripts/gate.sh pass F-001 -- ./scripts/verify.sh</span></p>
+        <p class="out pass">[PASS] F-001 is passing with recorded evidence</p>
+        <p><span class="prompt">$</span> <span class="cmd">./scripts/gate.sh check</span></p>
+        <p class="out">OK: gate invariants hold</p>
+        <p><span class="prompt">$</span> <span class="cmd">./scripts/gate.sh pass F-002 -- false</span></p>
+        <p class="out fail">[FAIL] verification failed (exit 1). Evidence NOT recorded.</p>
+        <p class="comment"># the gate records a refusal as faithfully as a pass</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="portability" aria-label="Compatible runtimes">
+      <span class="portability-label">Any runtime that reads</span>
+      <div class="chips">
+        <span class="chip">Claude Code</span>
+        <span class="chip">Codex</span>
+        <span class="chip">Cursor</span>
+        <span class="chip">Antigravity</span>
+        <span class="chip">dsh</span>
+        <span class="chip chip-strong">AGENTS.md + Skills</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="problem">
+  <div class="wrap">
+    <p class="kicker">01 — Why</p>
+    <h2>A capable model fails for reasons that are <span class="accent">not intelligence</span>.</h2>
+    <div class="grid grid-4">
+      <article class="card">
+        <span class="card-num">01</span>
+        <h3>The task left the context behind</h3>
+        <p>The spec, the conventions, the constraint that mattered — none of it was in the repository.
+          The model guessed.</p>
+      </article>
+      <article class="card">
+        <span class="card-num">02</span>
+        <h3>Every session re-learned how to start</h3>
+        <p>The environment was not reproducible, so the first hour went to rediscovery instead of work.</p>
+      </article>
+      <article class="card">
+        <span class="card-num">03</span>
+        <h3>Nothing could contradict it</h3>
+        <p>No check said no. "Done" meant "the agent said so", and the next session inherited the belief.</p>
+      </article>
+      <article class="card">
+        <span class="card-num">04</span>
+        <h3>Nothing survived the session</h3>
+        <p>State lived in a conversation. When the window closed, the reasoning closed with it.</p>
+      </article>
+    </div>
+    <p class="section-note">Each failure maps to a subsystem. In this repository, each subsystem is a
+      file plus a command — not a paragraph of advice.</p>
+  </div>
+</section>
+
+<section class="section section-alt" id="give">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">02 — What you get</p>
+      <h2>Five subsystems, <span class="accent">enforced by scripts</span>.</h2>
+      <ul class="subsystems">
+        <li><strong>Instructions</strong><span>AGENTS.md router, six scoped rules, six procedures</span></li>
+        <li><strong>Tools</strong><span>shell, git, the scripts — the only enforcement surface</span></li>
+        <li><strong>Environment</strong><span>lockfiles, pinned runtime, one bootstrap command</span></li>
+        <li><strong>State</strong><span>feature backlog, progress, decisions, handoff</span></li>
+        <li><strong>Feedback</strong><span>sensor, gate, audit, evals — the only writer of "passing"</span></li>
+      </ul>
+      <p class="section-note">Three artifact classes: <code>managed</code> (merged on upgrade),
+        <code>seed</code> (created once, then yours), <code>user</code> (never touched).</p>
+    </div>
+    <div class="panel tree-panel" aria-label="Scaffolded project tree">
+      <div class="panel-head"><span>my-project/</span><span class="panel-tag">scaffold</span></div>
+      <pre class="tree"><span class="t-dir">├──</span> <span class="t-file">AGENTS.md</span>          <span class="t-comment"># the router</span>
+<span class="t-dir">├──</span> <span class="t-file">init.sh</span>             <span class="t-comment"># bootstrap + verify</span>
+<span class="t-dir">├──</span> <span class="t-dir">.agents/</span>
+<span class="t-dir">│   ├──</span> <span class="t-dir">rules/</span>          <span class="t-comment"># 6 scoped rules</span>
+<span class="t-dir">│   ├──</span> <span class="t-dir">skills/</span>         <span class="t-comment"># 6 procedures</span>
+<span class="t-dir">│   └──</span> <span class="t-dir">agents/</span>         <span class="t-comment"># maker, checker</span>
+<span class="t-dir">├──</span> <span class="t-dir">.harness/</span>           <span class="t-comment"># durable state</span>
+<span class="t-dir">│   ├──</span> <span class="t-file">features.json</span>   <span class="t-comment"># WIP=1 + evidence</span>
+<span class="t-dir">│   ├──</span> <span class="t-file">progress.md</span>
+<span class="t-dir">│   ├──</span> <span class="t-file">decisions.md</span>
+<span class="t-dir">│   ├──</span> <span class="t-file">events.jsonl</span>    <span class="t-comment"># typed history</span>
+<span class="t-dir">│   └──</span> <span class="t-file">reviews.json</span>    <span class="t-comment"># proposals</span>
+<span class="t-dir">├──</span> <span class="t-dir">scripts/</span>            <span class="t-comment"># verify, gate, audit</span>
+<span class="t-dir">├──</span> <span class="t-dir">docs/</span>               <span class="t-comment"># knowledge</span>
+<span class="t-dir">└──</span> <span class="t-dir">evals/</span>              <span class="t-comment"># trace grader</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <p class="kicker">03 — How it works</p>
+    <h2>Three cadences. <span class="accent">Three different questions.</span></h2>
+    <div class="grid grid-3">
+      <article class="card card-cadence">
+        <div class="cadence-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        </div>
+        <h3>Sensor</h3>
+        <code class="cmd-inline">./scripts/verify.sh</code>
+        <p>Is the code good right now? Fast, quiet when green, detailed when red.</p>
+        <span class="cadence-tag">after each change</span>
+      </article>
+      <article class="card card-cadence">
+        <div class="cadence-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/></svg>
+        </div>
+        <h3>Gate</h3>
+        <code class="cmd-inline">./scripts/gate.sh</code>
+        <p>May this be called done, with evidence? The only writer of <em>passing</em>.</p>
+        <span class="cadence-tag">at acceptance</span>
+      </article>
+      <article class="card card-cadence">
+        <div class="cadence-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        </div>
+        <h3>Audit</h3>
+        <code class="cmd-inline">./scripts/audit.sh</code>
+        <p>Does the harness still enforce anything? It checks itself against its own contract.</p>
+        <span class="cadence-tag">before trusting</span>
+      </article>
+    </div>
+
+    <div class="split split-tight">
+      <div>
+        <h3 class="subhead">Evidence, or nothing</h3>
+        <p class="body-copy">The gate runs the command you declared, hashes the output, records the
+          exit code, the timestamp and the commit. If the command fails, no evidence is written and the
+          feature stays open. Status is never hand-edited — <code>state.py</code> rejects a passing
+          feature without evidence.</p>
+      </div>
+      <div class="panel transcript" aria-label="Gate output">
+        <div class="panel-head"><span>gate.sh</span><span class="panel-tag pass">exit 0</span></div>
+        <pre><span class="t-comment"># declaration</span>
+<span class="t-file">F-001.scope</span>      = notes.py, tests/
+<span class="t-file">F-001.verify</span>     = python3 -m unittest discover -s tests -q
+
+<span class="prompt">$</span> ./scripts/gate.sh pass F-001 -- "python3 -m unittest discover -s tests -q"
+<span class="pass">[PASS]</span> F-001 is passing with recorded evidence
+       commit 2e393c1 · output digest 9f2c…
+
+<span class="prompt">$</span> ./scripts/gate.sh check
+OK: gate invariants hold</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="loop">
+  <div class="wrap">
+    <p class="kicker">04 — Self-improvement</p>
+    <h2>The harness records what happens, then <span class="accent">turns it into decisions</span>.</h2>
+    <div class="flow" aria-label="Self-improvement loop">
+      <div class="flow-step"><span class="flow-num">1</span><h3>Events</h3><p>Gate runs, transitions, failures and upgrades append typed records to <code>events.jsonl</code>.</p></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-step"><span class="flow-num">2</span><h3>Metrics</h3><p>First-pass yield, attempts, cycle time, regression and rule-gap rates — with a delta since the last run.</p></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-step"><span class="flow-num">3</span><h3>Consolidation</h3><p>Proposals with stable ids: rule gaps, ablation candidates, stale decisions, duplicate knowledge.</p></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-step"><span class="flow-num">4</span><h3>Decision</h3><p>Accept or reject. An accepted proposal becomes a gated feature — never an automatic rule edit.</p></div>
+    </div>
+    <div class="loop-foot">
+      <p>The pass runs at closeout only when enough new events accumulated. A loop that can rewrite
+        its own rules is a model grading itself; this one proposes, and a human or an agent applies.</p>
+      <div class="panel mini-terminal" aria-label="Consolidation output">
+        <pre><span class="prompt">$</span> ./scripts/metrics.py
+features 5/5 | first-pass 0.5 | attempts/feature 1.5
+
+<span class="prompt">$</span> ./scripts/consolidate.py
+consolidation: 9 proposal(s), 2 new
+  <span class="warn">[medium]</span> 00-verification.md cited in 2 failures
+  <span class="dim">[low]</span>   10-scope.md never cited: measurement candidate</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="portability">
+  <div class="wrap">
+    <p class="kicker">05 — Portability</p>
+    <h2>Standards on the way in. <span class="accent">Nothing vendor-shaped out.</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Shipped</th><th>Never shipped</th></tr></thead>
+        <tbody>
+          <tr><td>AGENTS.md — the cross-vendor convention</td><td>Any vendor settings file</td></tr>
+          <tr><td>.agents/skills/&lt;name&gt;/SKILL.md — Agent Skills</td><td>A hook manifest or permission profile</td></tr>
+          <tr><td>Plain Markdown and JSON</td><td>A hidden per-agent directory</td></tr>
+          <tr><td>Shell and Python, standard library only</td><td>A dependency on an SDK or a service</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">A runtime that understands AGENTS.md needs nothing else. One that needs
+      hooks calls the same scripts — four integration shapes are documented.</p>
+  </div>
+</section>
+
+<section class="section section-alt" id="start">
+  <div class="wrap split split-tight">
+    <div>
+      <p class="kicker">06 — Quickstart</p>
+      <h2>From clone to a working gate in <span class="accent">two commands</span>.</h2>
+      <p class="body-copy">Requires bash, git and Python 3. No package, no daemon, no account.</p>
+      <div class="panel mini-terminal" aria-label="Quickstart commands">
+        <pre><span class="t-comment"># clone the template</span>
+<span class="prompt">$</span> git clone https://github.com/YohannHommet/harness-engineering
+<span class="t-comment"># scaffold a project, or retrofit one</span>
+<span class="prompt">$</span> ./harness-engineering/scaffold.sh init --target ../app --stack node
+
+<span class="t-comment"># then, in the project</span>
+<span class="prompt">$</span> ./init.sh
+<span class="prompt">$</span> ./scripts/status.sh
+<span class="prompt">$</span> ./scripts/gate.sh next</pre>
+        <button class="copy" type="button" data-copy="git clone https://github.com/YohannHommet/harness-engineering && ./harness-engineering/scaffold.sh init --target ../app --stack node" aria-label="Copy quickstart">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span>Copy</span>
+        </button>
+      </div>
+      <p class="section-note">Start on the <code>gate</code> profile. Move to <code>full</code> when the
+        repository is unfamiliar or the model is small.</p>
+    </div>
+    <aside class="case-card">
+      <p class="case-eyebrow">Field note</p>
+      <h3>notescli, five features</h3>
+      <p>A real project, not a demo: the gate refused one attempt, the metrics recorded it, and the
+        consolidation pass found two defects in the template itself.</p>
+      <ul class="case-metrics">
+        <li><strong>5/5</strong><span>features passing</span></li>
+        <li><strong>1.5</strong><span>attempts / feature</span></li>
+        <li><strong>2</strong><span>defects found by the loop</span></li>
+      </ul>
+      <a class="text-link" href="https://github.com/YohannHommet/harness-engineering/blob/main/docs/case-studies/notescli.md" rel="noopener">Read the case study →</a>
+    </aside>
+  </div>
+</section>
+
+<section class="section" id="limits">
+  <div class="wrap">
+    <p class="kicker">07 — Honest limits</p>
+    <h2>What this <span class="accent">does not</span> do.</h2>
+    <div class="grid grid-3 grid-tight">
+      <div class="limit"><h3>No sandbox</h3><p>Isolation belongs to the host or the platform, not to a repository.</p></div>
+      <div class="limit"><h3>No LLM calls</h3><p>The harness is files and scripts. It cannot lie to you, and it cannot think for you.</p></div>
+      <div class="limit"><h3>No leaderboard</h3><p>Evals are a local deterministic grader, not a hosted benchmark.</p></div>
+    </div>
+    <p class="section-note">Also absent: external review, and multi-month field evidence. The
+      repository says so in its own README rather than hiding it.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M8 5 3 14l5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 5l5 9-5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="14" cy="14" r="2.6" fill="currentColor"/>
+      </svg>
+      <span>Harness Engineering</span>
+    </div>
+    <p class="footer-note">The model decides what to write. The harness decides when it may be called done.</p>
+    <div class="footer-links">
+      <a href="https://github.com/YohannHommet/harness-engineering" rel="noopener">GitHub</a>
+      <a href="https://github.com/YohannHommet/harness-engineering/blob/main/README.md" rel="noopener">README</a>
+      <a href="https://github.com/YohannHommet/harness-engineering/blob/main/docs/case-studies/notescli.md" rel="noopener">Case study</a>
+      <a href="https://github.com/YohannHommet/harness-engineering/blob/main/LICENSE" rel="noopener">MIT</a>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
