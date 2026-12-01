@@ -3,6 +3,8 @@
 **Agents forget, drift, and declare victory. This template makes the harness, not the model, decide
 when work is done.**
 
+**Site:** https://yohannhommet.github.io/harness-engineering/
+
 A standards-based scaffold for repositories where AI coding agents do long-running work. It ships
 only what every agent already reads — `AGENTS.md` and Agent Skills — so the same repository works
 with Claude Code, Codex, Cursor, Antigravity, dsh, or any runtime that follows those conventions.
