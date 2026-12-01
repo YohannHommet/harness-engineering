@@ -40,10 +40,10 @@
           <th scope="col">Assets</th>
         </tr>
         <tr>
-          <td>Verified by its own suite</td>
-          <td>Any AGENTS.md reader</td>
-          <td>bash, git, Python 3</td>
-          <td>None external</td>
+          <td data-label="Status">Verified by its own suite</td>
+          <td data-label="Runtimes">Any AGENTS.md reader</td>
+          <td data-label="Install">bash, git, Python 3</td>
+          <td data-label="Assets">None external</td>
         </tr>
       </tbody>
     </table>
@@ -111,6 +111,7 @@
     <p>Five subsystems, five artefacts. Each row is a place where an agent can be contradicted.</p>
     <table class="data">
       <caption>Table 1 — Subsystem map</caption>
+      <colgroup><col style="width:20%"><col style="width:44%"><col style="width:36%"></colgroup>
       <thead><tr><th scope="col">Subsystem</th><th scope="col">Lives in</th><th scope="col">Fails without it</th></tr></thead>
       <tbody>
         <tr><td>Instructions</td><td><code>AGENTS.md</code>, <code>.agents/rules/</code>, <code>.agents/skills/</code></td><td>Invented conventions, ignored constraints</td></tr>
@@ -141,7 +142,7 @@
           <line x1="96" y1="94" x2="700" y2="94" stroke-dasharray="2 4" opacity="0.45"/>
           <line x1="96" y1="144" x2="700" y2="144" stroke-dasharray="2 4" opacity="0.45"/>
         </g>
-        <g font-family="ui-monospace, monospace" font-size="10" fill="currentColor">
+        <g font-family="ui-monospace, monospace" font-size="11.5" fill="currentColor">
           <text x="0" y="48">verify.sh</text>
           <text x="0" y="98">gate.sh</text>
           <text x="0" y="148">audit.sh</text>
@@ -160,7 +161,7 @@
           <line x1="516" y1="76" x2="516" y2="112"/>
           <line x1="648" y1="126" x2="648" y2="162"/>
         </g>
-        <g font-family="ui-monospace, monospace" font-size="9.5" fill="currentColor">
+        <g font-family="ui-monospace, monospace" font-size="10.5" fill="currentColor">
           <text x="238" y="70">F-001</text>
           <text x="502" y="70">F-002</text>
           <text x="606" y="120">release</text>
@@ -169,7 +170,7 @@
           <line x1="96" y1="184" x2="700" y2="184"/>
           <line x1="700" y1="180" x2="700" y2="188"/>
         </g>
-        <g font-family="ui-monospace, monospace" font-size="9.5" fill="currentColor">
+        <g font-family="ui-monospace, monospace" font-size="10.5" fill="currentColor">
           <text x="96" y="200">session start</text>
           <text x="644" y="200">time</text>
         </g>
@@ -242,13 +243,13 @@ OK: gate invariants hold</pre>
           <path d="M636 106v34H83v-28"/>
           <path d="M83 112l-5 8 5 8"/>
         </g>
-        <g font-family="ui-monospace, monospace" font-size="12" fill="currentColor">
+        <g font-family="ui-monospace, monospace" font-size="13" fill="currentColor">
           <text x="22" y="62">events.jsonl</text>
           <text x="206" y="62">metrics.py</text>
           <text x="390" y="62">consolidate.py</text>
           <text x="574" y="62">reviews.json</text>
         </g>
-        <g font-family="ui-monospace, monospace" font-size="9" fill="currentColor" opacity="0.75">
+        <g font-family="ui-monospace, monospace" font-size="10" fill="currentColor" opacity="0.75">
           <text x="22" y="84">typed history</text>
           <text x="206" y="84">yield, cycle time</text>
           <text x="390" y="84">proposals, ids</text>
@@ -287,6 +288,7 @@ consolidation: 9 proposal(s), 2 new
     <p>The harness is portable because it ships only what vendors already agree on.</p>
     <table class="data">
       <caption>Table 2 — Shipped and not shipped</caption>
+      <colgroup><col style="width:56%"><col style="width:44%"></colgroup>
       <thead><tr><th scope="col">Shipped</th><th scope="col">Never shipped</th></tr></thead>
       <tbody>
         <tr><td><code>AGENTS.md</code>, the cross-vendor convention</td><td>Any vendor settings file</td></tr>
@@ -338,6 +340,7 @@ consolidation: 9 proposal(s), 2 new
       two defects in the template itself.</p>
     <table class="data">
       <caption>Table 3 — notescli, recorded by the harness</caption>
+      <colgroup><col style="width:22%"><col style="width:78%"></colgroup>
       <tbody>
         <tr><th scope="row">Features</th><td>5 passing, each with an evidence object</td></tr>
         <tr><th scope="row">Attempts</th><td>1.5 per feature; first-pass yield 0.5</td></tr>

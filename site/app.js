@@ -3,7 +3,18 @@
   var toggle = document.getElementById("theme");
   var order = ["paper", "carbon"];
 
+  function fromUrl() {
+    try {
+      var requested = new URLSearchParams(window.location.search).get("theme");
+      if (!requested && window.location.hash) requested = window.location.hash.replace("#", "");
+      if (requested && order.indexOf(requested) !== -1) return requested;
+    } catch (error) {}
+    return null;
+  }
+
   function read() {
+    var linked = fromUrl();
+    if (linked) return linked;
     try {
       var stored = localStorage.getItem("harness-theme");
       if (stored && order.indexOf(stored) !== -1) return stored;
