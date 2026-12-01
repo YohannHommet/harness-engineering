@@ -135,7 +135,9 @@ h1 em { font-style: italic; color: var(--accent); }
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr) 242px;
   gap: 0 36px;
-  padding: 52px 0 56px;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 52px 32px 56px;
   border-top: 1px solid var(--rule);
 }
 .clause:first-of-type { border-top: 0; }
@@ -265,6 +267,7 @@ h1 em { font-style: italic; color: var(--accent); }
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
   .clause { grid-template-columns: 104px minmax(0, 1fr); gap: 0 24px; }
+  .clause { padding-left: 24px; padding-right: 24px; }
   .note { grid-column: 2; margin-top: 26px; }
   .colophon-grid { grid-template-columns: 1fr; gap: 22px; }
 }
@@ -272,7 +275,7 @@ h1 em { font-style: italic; color: var(--accent); }
   body { font-size: 16.5px; }
   .wrap { padding: 0 20px; }
   .masthead { padding-top: 30px; }
-  .clause { grid-template-columns: 1fr; gap: 14px; padding: 38px 0 42px; }
+  .clause { grid-template-columns: 1fr; gap: 14px; padding: 38px 20px 42px; }
   .clause-label { position: static; flex-direction: row; align-items: baseline; gap: 10px; }
   .note { grid-column: 1; margin-top: 10px; }
   .contents { gap: 8px 16px; }
